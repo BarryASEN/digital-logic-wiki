@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字逻辑知识库与交互实验台 · Digital Logic Wiki</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #edf2f9;
+      --border: #d8e2f0;
+      --text: #16243d;
+      --muted: #526582;
+      --navy: #0f2a5c;
+      --primary: #2563eb;
+      --cyan: #0891b2;
+      --accent: #f97316;
+      --ok: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 8px 24px rgba(15, 42, 92, 0.08);
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1324;
+      --surface: #121d33;
+      --surface-2: #192845;
+      --border: #26395e;
+      --text: #e6eefc;
+      --muted: #98aecf;
+      --navy: #081226;
+      --primary: #60a5fa;
+      --cyan: #22d3ee;
+      --accent: #fb923c;
+      --ok: #4ade80;
+      --danger: #f87171;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(120deg, var(--navy) 0%, #1d4ed8 65%, #0891b2 100%);
+      color: #fff;
+      padding: 18px 24px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 18px rgba(15, 42, 92, 0.25);
+    }
+    .header-top {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      opacity: 0.88;
+    }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .theme-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 999px;
+      padding: 5px 12px;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .theme-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    nav.tabs {
+      max-width: 1400px;
+      margin: 12px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    nav.tabs button {
+      background: rgba(255, 255, 255, 0.12);
+      color: #eef5ff;
+      border: 1px solid transparent;
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    nav.tabs button:hover { background: rgba(255, 255, 255, 0.22); }
+    nav.tabs button.active {
+      background: #fff;
+      color: #0f2a5c;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    }
+    main {
+      max-width: 1400px;
+      margin: 20px auto 48px;
+      padding: 0 18px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+
+    /* Wiki Browser */
+    .wiki-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .wiki-layout { grid-template-columns: 1fr; } }
+    .wiki-sidebar {
+      position: sticky;
+      top: 126px;
+      max-height: calc(100vh - 150px);
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      margin-bottom: 10px;
+    }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .cat-group h4 {
+      margin: 12px 0 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--cyan);
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 3px;
+    }
+    .doc-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+    .doc-item:hover { background: var(--surface-2); }
+    .doc-item.active {
+      background: rgba(37, 99, 235, 0.14);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .doc-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+      margin-right: 6px;
+    }
+    .md-content { padding: 24px 28px; min-height: 560px; }
+    .md-content h1 { margin-top: 0; font-size: 24px; color: var(--primary); border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+    .md-content h2 { margin-top: 24px; font-size: 18px; color: var(--cyan); }
+    .md-content h3 { margin-top: 18px; font-size: 15.5px; }
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13.5px;
+      display: block;
+      overflow-x: auto;
+    }
+    .md-content th, .md-content td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .md-content th { background: var(--surface-2); font-weight: 700; }
+    .md-content pre {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-size: 13px;
+    }
+    .md-content code {
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92em;
+    }
+    .md-content pre code { background: transparent; padding: 0; }
+    .md-content blockquote {
+      margin: 12px 0;
+      padding: 10px 14px;
+      border-left: 4px solid var(--primary);
+      background: var(--surface-2);
+      border-radius: 0 10px 10px 0;
+    }
+    .md-content blockquote.warn { border-left-color: var(--accent); background: rgba(249, 115, 22, 0.08); }
+    .md-content blockquote.note { border-left-color: var(--cyan); background: rgba(8, 145, 178, 0.08); }
+    .md-content a { color: var(--primary); text-decoration: none; border-bottom: 1px dashed var(--primary); }
+    .md-content a:hover { opacity: 0.8; }
+    .md-content details {
+      margin: 14px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .md-content summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+    .doc-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn.accent { background: var(--accent); color: #fff; }
+    .btn.ok { background: var(--ok); color: #fff; }
+    .btn.danger { background: var(--danger); color: #fff; }
+    input[type="text"], input[type="number"], select {
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    /* Flashcards */
+    .flashcard-stage {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .flashcard {
+      min-height: 250px;
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 28px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.16s ease;
+    }
+    .flashcard:hover { transform: translateY(-2px); }
+    .fc-side-tag { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+    .fc-text { font-size: 19px; font-weight: 700; line-height: 1.6; }
+    .fc-answer { font-size: 16px; font-weight: 500; color: var(--text); line-height: 1.7; }
+    .progress-bar { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 10px 0 16px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--ok)); transition: width 0.25s; }
+
+    /* K-Map */
+    .kmap-table {
+      border-collapse: separate;
+      border-spacing: 6px;
+      margin: 12px auto;
+    }
+    .kmap-table th {
+      padding: 6px 12px;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      color: var(--cyan);
+    }
+    .kmap-cell {
+      width: 78px;
+      height: 68px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      text-align: center;
+      vertical-align: middle;
+      position: relative;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .kmap-cell:hover { transform: scale(1.04); border-color: var(--primary); }
+    .kmap-val { font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .kmap-val.v1 { color: var(--primary); }
+    .kmap-val.vx { color: var(--accent); }
+    .kmap-val.v0 { color: var(--muted); opacity: 0.65; }
+    .kmap-idx { font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
+    .kmap-dots { display: flex; justify-content: center; gap: 4px; margin-top: 3px; min-height: 8px; }
+    .kmap-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .loop-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-family: Consolas, monospace;
+      margin: 4px 6px 4px 0;
+      border: 1.5px solid;
+    }
+    .result-box {
+      background: var(--surface-2);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: Consolas, "Microsoft YaHei", monospace;
+      margin: 10px 0;
+    }
+
+    /* Switches & Circuit Status */
+    .switch-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      min-width: 110px;
+    }
+    .switch-btn.high { background: rgba(22, 163, 74, 0.16); border-color: var(--ok); color: var(--ok); }
+    .switch-btn.low { background: rgba(100, 116, 139, 0.15); border-color: var(--muted); color: var(--muted); }
+    .gate-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .gate-card.out-1 { border-color: var(--ok); background: rgba(22, 163, 74, 0.1); }
+    .led {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .led.on { background: var(--ok); color: #fff; box-shadow: 0 0 12px rgba(22, 163, 74, 0.6); }
+    .led.off { background: #64748b; color: #fff; opacity: 0.7; }
+    .led.hi-z { background: var(--accent); color: #fff; }
+    .alert-banner {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+    .alert-ok { background: rgba(22, 163, 74, 0.12); color: var(--ok); border: 1px solid var(--ok); }
+    .alert-warn { background: rgba(249, 115, 22, 0.12); color: var(--accent); border: 1px solid var(--accent); }
+    .alert-danger { background: rgba(220, 38, 38, 0.14); color: var(--danger); border: 1px solid var(--danger); }
+    .mono { font-family: Consolas, "Courier New", monospace; }
+    .muted { color: var(--muted); font-size: 13px; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1>📘 数字逻辑知识库与交互实验台 <span class="pill">Digital Logic Wiki</span></h1>
+        <p>《数字逻辑电路与系统设计（第 3 版）》 · 实验室数字逻辑小组（张增焱 &amp; 宋承阳 协同维护）</p>
+      </div>
+      <div class="stats-bar" id="statsBar">
+        <span class="pill" id="statArticles">49 篇词条</span>
+        <span class="pill" id="statCards">52 张闪卡</span>
+        <span class="pill">2 集精讲视频 · 19:54</span>
+        <button class="theme-btn" id="themeToggle">🌙 切换深色</button>
+      </div>
+    </div>
+    <nav class="tabs" id="mainTabs">
+      <button class="active" data-tab="wiki">📚 全站知识库</button>
+      <button data-tab="kmap">🗺️ 卡诺图化简实验台</button>
+      <button data-tab="radix">🔢 数制与编码转换器</button>
+      <button data-tab="gates">⚡ 逻辑门与正负逻辑</button>
+      <button data-tab="circuits">🔌 TTL / CMOS 与总线实验</button>
+      <button data-tab="anki">🃏 Anki 闪卡刷题</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- TAB 1: WIKI BROWSER -->
+    <section id="tab-wiki" class="tab-panel active">
+      <div class="wiki-layout">
+        <aside class="card wiki-sidebar">
+          <input type="text" id="wikiSearch" class="search-input" placeholder="🔍 搜索词条、公式、卡诺图、TTL、CMOS..." />
+          <div class="filter-row" id="chapterFilter">
+            <button class="chip active" data-ch="all">全部章节</button>
+            <button class="chip" data-ch="ch01">第 1 章</button>
+            <button class="chip" data-ch="ch02">第 2 章</button>
+            <button class="chip" data-ch="outputs">冲刺成品</button>
+          </div>
+          <div id="wikiNavList"></div>
+        </aside>
+        <article class="card md-content" id="wikiArticleView">
+          <p class="muted">正在加载知识库内容...</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: K-MAP LAB -->
+    <section id="tab-kmap" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <h2 style="margin:0;color:var(--primary);">🗺️ 卡诺图交互式化简实验台（精确 Quine-McCluskey 求解）</h2>
+            <p class="muted" style="margin:4px 0 0;">点击任意方格循环切换 <b>0 → 1 → ×（无关项）</b>，严格遵循格雷码 <code>00, 01, 11, 10</code> 排布，实时自动求最简与或式与彩色圈组。</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn secondary" onclick="setKmapVars(3)">3 变量 (A, BC)</button>
+            <button class="btn" onclick="setKmapVars(4)">4 变量 (AB, CD)</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+          <button class="btn accent" onclick="loadKmapPreset('ex133')">载入教材例 1.33（BCD 奇数判别）</button>
+          <button class="btn secondary" onclick="loadKmapPreset('ab_bc')">载入课件例题 F = AB + BC</button>
+          <button class="btn secondary" onclick="loadKmapPreset('comp_q4')">载入综合卷题 4（含无关项）</button>
+          <button class="btn secondary" onclick="loadKmapPreset('corner')">载入四角环绕相邻示例</button>
+          <button class="btn secondary" onclick="loadKmapPreset('clear')">清空全 0</button>
+        </div>
+        <div class="grid-2" style="margin-top:18px;align-items:start;">
+          <div style="text-align:center;">
+            <div id="kmapGridContainer"></div>
+            <p class="muted">提示：格子底部彩色圆点对应右侧的圈组颜色，方便识别多个圈重叠的最小项。</p>
+          </div>
+          <div>
+            <h3 style="margin-top:0;">实时化简结果</h3>
+            <div class="result-box">
+              <div><b>最简与或式 (SOP)：</b><span id="kmapSop" style="font-size:17px;color:var(--primary);font-weight:800;">0</span></div>
+              <div style="margin-top:6px;"><b>纯与非门 (NAND-NAND)：</b><span id="kmapNand" class="mono">0</span></div>
+            </div>
+            <div class="result-box" style="font-size:13px;">
+              <div><b>标准最小项：</b><span id="kmapMinterms">Σm()</span></div>
+              <div><b>无关项集合：</b><span id="kmapDontCares">Σd()</span></div>
+              <div><b>标准最大项：</b><span id="kmapMaxterms">ΠM()</span></div>
+            </div>
+            <h4>自动识别的质蕴涵圈组（彩色图例）</h4>
+            <div id="kmapLoops"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RADIX & CODE CONVERTER -->
+    <section id="tab-radix" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="margin-top:0;color:var(--primary);">🔢 任意数制实时转换与分组演示</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <select id="radixBase" onchange="runRadixConvert()">
+              <option value="10">输入十进制 (D)</option>
+              <option value="2">输入二进制 (B)</option>
+              <option value="8">输入八进制 (O)</option>
+              <option value="16">输入十六进制 (H)</option>
+            </select>
+            <input type="text" id="radixInput" value="45.5" oninput="runRadixConvert()" style="flex:1;min-width:160px;" />
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            <button class="chip" onclick="setRadixPreset(10,'45.5')">课件例题 (45.5)₁₀</button>
+            <button class="chip" onclick="setRadixPreset(2,'1011.101')">课件例题 (1011.101)₂</button>
+            <button class="chip" onclick="setRadixPreset(10,'29.75')">综合卷 (29.75)₁₀</button>
+          </div>
+          <div id="radixResult" class="result-box"></div>
+          <div id="radixSteps" class="muted"></div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-top:0;color:var(--cyan);">🧬 BCD 编码 / 格雷码 / 奇偶校验实验</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
+            <label><b>输入非负十进制整数：</b></label>
+            <input type="number" id="codeDecInput" value="45" min="0" max="9999" oninput="runCodeDemo()" style="width:110px;" />
+            <label><b>4 位二进制：</b></label>
+            <input type="text" id="grayBinInput" value="0110" maxlength="8" oninput="runCodeDemo()" style="width:110px;" />
+          </div>
+          <div id="bcdResult" class="result-box"></div>
+          <div id="grayResult" class="result-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LOGIC GATES & POLARITY -->
+    <section id="tab-gates" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <h2 style="margin:0;color:var(--primary);">⚡ 基本 / 复合逻辑门与正负逻辑切换模拟器</h2>
+            <p class="muted" style="margin:4px 0 0;">切换物理输入高/低电平（H / L）与正/负逻辑体制，观察同一物理电路在两种体制下的逻辑功能对偶互变。</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" id="btnPosLogic" onclick="setPolarity(true)">正逻辑 (H=1, L=0)</button>
+            <button class="btn secondary" id="btnNegLogic" onclick="setPolarity(false)">负逻辑 (H=0, L=1)</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:18px 0;">
+          <button class="switch-btn high" id="swA" onclick="toggleInput('A')">物理 A = 高电平 H</button>
+          <button class="switch-btn low" id="swB" onclick="toggleInput('B')">物理 B = 低电平 L</button>
+          <div class="result-box" style="margin:0;flex:1;min-width:240px;" id="polaritySummary"></div>
+        </div>
+        <div class="grid-3" id="gateCards"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: TTL / CMOS CIRCUITS LAB -->
+    <section id="tab-circuits" class="tab-panel">
+      <div class="grid-2">
+        <!-- CMOS Inverter Interactive -->
+        <div class="card">
+          <h2 style="margin-top:0;color:var(--primary);">🔋 CMOS 反相器工作状态动态演示</h2>
+          <p class="muted">切换输入电压观察上管 PMOS (T1) 与下管 NMOS (T2) 互补导通/截止关系，直观理解为何静态功耗近乎为零。</p>
+          <div style="display:flex;gap:10px;margin:12px 0;">
+            <button class="btn" id="cmosLowBtn" onclick="setCmosIn(0)">输入 Vi = 0V（低电平 0）</button>
+            <button class="btn secondary" id="cmosHighBtn" onclick="setCmosIn(1)">输入 Vi = VDD（高电平 1）</button>
+          </div>
+          <div id="cmosSvgBox" style="text-align:center;margin:10px 0;"></div>
+          <div id="cmosExplain" class="result-box"></div>
+        </div>
+
+        <!-- Tri-state Bus Simulator -->
+        <div class="card">
+          <h2 style="margin-top:0;color:var(--cyan);">🚌 三态门（TSL）公共总线防冲突实验</h2>
+          <p class="muted">3 个低电平使能（EN' = 0 有效）三态门挂接同一公共总线。尝试同时使能两个门，观察总线竞争告警！</p>
+          <div id="busControls"></div>
+          <div id="busStatusBox"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Fan-out & Noise Margin -->
+        <div class="card">
+          <h2 style="margin-top:0;color:var(--primary);">🧮 TTL 扇出系数与噪声容限计算器</h2>
+          <div class="grid-2" style="gap:10px;">
+            <label>I_OLmax (mA)<br/><input type="number" id="fIol" value="16" step="0.5" oninput="calcFanout()" style="width:100%;" /></label>
+            <label>I_IS = |I_IL| (mA)<br/><input type="number" id="fIis" value="1.1" step="0.1" oninput="calcFanout()" style="width:100%;" /></label>
+            <label>I_OHmax (μA)<br/><input type="number" id="fIoh" value="400" step="10" oninput="calcFanout()" style="width:100%;" /></label>
+            <label>I_IH (μA)<br/><input type="number" id="fIih" value="40" step="5" oninput="calcFanout()" style="width:100%;" /></label>
+            <label>V_OHmin / V_IHmin (V)<br/>
+              <span style="display:flex;gap:6px;"><input type="number" id="fVoh" value="2.7" step="0.1" oninput="calcFanout()" style="width:50%;" /><input type="number" id="fVih" value="2.0" step="0.1" oninput="calcFanout()" style="width:50%;" /></span>
+            </label>
+            <label>V_ILmax / V_OLmax (V)<br/>
+              <span style="display:flex;gap:6px;"><input type="number" id="fVil" value="0.8" step="0.1" oninput="calcFanout()" style="width:50%;" /><input type="number" id="fVol" value="0.4" step="0.1" oninput="calcFanout()" style="width:50%;" /></span>
+            </label>
+          </div>
+          <div id="fanoutResult" class="result-box" style="margin-top:14px;"></div>
+        </div>
+
+        <!-- Interface Advisor -->
+        <div class="card">
+          <h2 style="margin-top:0;color:var(--accent);">🔌 TTL ↔ CMOS 混合接口自动诊断顾问</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <select id="ifaceScenario" onchange="runInterfaceAdvisor()" style="width:100%;">
+              <option value="ttl5_cmos5">5V 标准 TTL 驱动 5V CMOS（4000 / HC）</option>
+              <option value="ttl5_cmos10">5V 标准 TTL 驱动 10V / 15V 高压 CMOS</option>
+              <option value="ttl5_hct5">5V 标准 TTL 驱动 5V 74HCT 系列</option>
+              <option value="cmos5_ttl5">5V 4000 系列 CMOS 驱动 5V 标准 TTL</option>
+              <option value="cmos10_ttl5">10V CMOS 驱动 5V 标准 TTL</option>
+            </select>
+          </div>
+          <div id="ifaceResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: ANKI FLASHCARDS -->
+    <section id="tab-anki" class="tab-panel">
+      <div class="flashcard-stage">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <h2 style="margin:0;color:var(--primary);">🃏 Anki 高频考点互动闪卡（共 <span id="fcTotal">0</span> 张）</h2>
+              <p class="muted" style="margin:3px 0 0;">点击卡片翻转查看答案 · 数据同步自 <code>outputs/anki/digital-logic-ch01-ch02.csv</code></p>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;" id="fcFilterRow">
+              <button class="chip active" onclick="filterCards('all', this)">全部</button>
+              <button class="chip" onclick="filterCards('ch01', this)">第 1 章</button>
+              <button class="chip" onclick="filterCards('ch02', this)">第 2 章</button>
+              <button class="chip" onclick="filterCards('易错点', this)">易错雷区</button>
+              <button class="chip" onclick="shuffleCards()">🔀 随机打乱</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-top:12px;">
+            <span id="fcCounter">第 1 / 52 张</span>
+            <span id="fcMasteredText">已掌握：0 张</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="fcProgress" style="width:0%;"></div></div>
+
+          <div class="flashcard" id="flashcardBox" onclick="flipCard()">
+            <div class="fc-side-tag" id="fcSideTag">问题（点击卡片查看解析）</div>
+            <div class="fc-text" id="fcContent">加载中...</div>
+            <div id="fcTags" style="margin-top:16px;"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px;">
+            <div style="display:flex;gap:8px;">
+              <button class="btn secondary" onclick="stepCard(-1)">⬅ 上一张</button>
+              <button class="btn secondary" onclick="flipCard()">🔄 翻转卡片</button>
+              <button class="btn secondary" onclick="stepCard(1)">下一张 ➡</button>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn accent" onclick="markCard(false)">🔁 待再复习</button>
+              <button class="btn ok" onclick="markCard(true)">✅ 标记已掌握</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    数字逻辑知识库（Digital Logic Wiki）· 张增焱 &amp; 宋承阳协同维护 · 仅限实验室内部集团学习与交流使用
+  </footer>
+
+  <!-- Offline & Online dual-compatible data bundle -->
+  <script src="wiki_data.js"></script>
+  <script>
+    // ==================== GLOBAL STATE & THEME ====================
+    const WIKI_DATA = window.DIGITAL_LOGIC_WIKI || { stats: {}, articles: [], flashcards: [] };
+    let currentDocPath = null;
+    let currentChapterFilter = "all";
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+      document.getElementById("themeToggle").textContent = dark ? "🌙 切换深色" : "☀️ 切换浅色";
+    });
+
+    document.querySelectorAll("#mainTabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mainTabs button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // ==================== LIGHTWEIGHT MARKDOWN RENDERER ====================
+    function escHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function cleanLatexInline(s) {
+      return s
+        .replace(/\\overline\{([^}]+)\}/g, "<span style='text-decoration:overline'>$1</span>")
+        .replace(/\\bar\{([^}]+)\}/g, "<span style='text-decoration:overline'>$1</span>")
+        .replace(/\\text\{([^}]+)\}/g, "$1")
+        .replace(/\\mathbf\{([^}]+)\}/g, "<b>$1</b>")
+        .replace(/\\dfrac\{([^}]+)\}\{([^}]+)\}/g, "($1)/($2)")
+        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1)/($2)")
+        .replace(/\\lfloor/g, "⌊").replace(/\\rfloor/g, "⌋")
+        .replace(/\\left/g, "").replace(/\\right/g, "")
+        .replace(/\\sum/g, "Σ").replace(/\\prod/g, "Π")
+        .replace(/\\oplus/g, "⊕").replace(/\\odot/g, "⊙")
+        .replace(/\\cdot/g, "·").replace(/\\times/g, "×")
+        .replace(/\\approx/g, "≈").replace(/\\ge/g, "≥").replace(/\\le/g, "≤")
+        .replace(/\\ne/g, "≠").replace(/\\infty/g, "∞").replace(/\\Omega/g, "Ω")
+        .replace(/\\mu/g, "μ").replace(/\\beta/g, "β")
+        .replace(/\\implies/g, "⇒").replace(/\\iff/g, "⇔").replace(/\\to/g, "→")
+        .replace(/\\setminus/g, "\\").replace(/\\quad/g, "  ").replace(/\\qquad/g, "   ")
+        .replace(/\\,/g, " ").replace(/\\ /g, " ");
+    }
+
+    function formatInline(raw, basePath) {
+      let s = escHtml(raw);
+      // Display/inline latex cleanup
+      s = s.replace(/\$\$([^$]+)\$\$/g, (_, eq) => `<code class="mono" style="font-size:1.02em;">${cleanLatexInline(eq)}</code>`);
+      s = s.replace(/\$([^$\n]+)\$/g, (_, eq) => `<span class="mono" style="color:var(--primary);font-weight:600;">${cleanLatexInline(eq)}</span>`);
+      // Inline code
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      // Bold
+      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      // Links
+      s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+        if (href.startsWith("http://") || href.startsWith("https://")) {
+          return `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
+        }
+        const resolved = resolveRelativePath(basePath, href);
+        return `<a href="#" data-wiki-path="${resolved}" onclick="openWikiByPath('${resolved.replace(/'/g, "\\'")}');return false;">${label}</a>`;
+      });
+      return s;
+    }
+
+    function resolveRelativePath(baseFile, relLink) {
+      const clean = relLink.split("#")[0];
+      const parts = baseFile.split("/");
+      parts.pop();
+      for (const seg of clean.split("/")) {
+        if (!seg || seg === ".") continue;
+        if (seg === "..") parts.pop();
+        else parts.push(seg);
+      }
+      return parts.join("/");
+    }
+
+    function renderMarkdown(md, basePath) {
+      const lines = md.split(/\r?\n/);
+      let html = "";
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i];
+        // Fenced code blocks
+        if (line.trim().startsWith("```")) {
+          const lang = line.trim().slice(3).trim();
+          const buf = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith("```")) {
+            buf.push(lines[i]);
+            i++;
+          }
+          i++;
+          html += `<pre><code>${escHtml(buf.join("\n"))}</code></pre>`;
+          continue;
+        }
+        // Display math block $$ ... $$
+        if (line.trim().startsWith("$$") && line.trim().endsWith("$$") && line.trim().length > 4) {
+          html += `<div class="result-box" style="text-align:center;font-size:15px;">${cleanLatexInline(escHtml(line.trim().slice(2, -2)))}</div>`;
+          i++;
+          continue;
+        }
+        // Raw HTML <details> / </details> / <summary>
+        if (/^\s*<\/?(details|summary)/i.test(line)) {
+          html += line + "\n";
+          i++;
+          continue;
+        }
+        // Horizontal rule
+        if (/^\s*---+\s*$/.test(line)) {
+          html += "<hr style='border:none;border-top:1px solid var(--border);margin:16px 0;'/>";
+          i++;
+          continue;
+        }
+        // Headings
+        const hm = line.match(/^(#{1,4})\s+(.*)$/);
+        if (hm) {
+          const lvl = hm[1].length;
+          html += `<h${lvl}>${formatInline(hm[2], basePath)}</h${lvl}>`;
+          i++;
+          continue;
+        }
+        // Tables
+        if (line.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
+          const parseRow = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+          const headers = parseRow(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].includes("|") && lines[i].trim() !== "") {
+            rows.push(parseRow(lines[i]));
+            i++;
+          }
+          html += "<table><thead><tr>" + headers.map((h) => `<th>${formatInline(h, basePath)}</th>`).join("") + "</tr></thead><tbody>";
+          for (const r of rows) {
+            html += "<tr>" + r.map((c) => `<td>${formatInline(c, basePath)}</td>`).join("") + "</tr>";
+          }
+          html += "</tbody></table>";
+          continue;
+        }
+        // Blockquotes / Callouts
+        if (line.trim().startsWith(">")) {
+          const qLines = [];
+          while (i < lines.length && lines[i].trim().startsWith(">")) {
+            qLines.push(lines[i].replace(/^\s*>\s?/, ""));
+            i++;
+          }
+          let cls = "";
+          if (qLines[0].includes("[!WARNING]")) {
+            cls = "warn";
+            qLines[0] = "<strong>⚠️ " + qLines[0].replace("[!WARNING]", "").trim() + "</strong>";
+          } else if (qLines[0].includes("[!NOTE]")) {
+            cls = "note";
+            qLines[0] = "<strong>📌 " + qLines[0].replace("[!NOTE]", "").trim() + "</strong>";
+          }
+          html += `<blockquote class="${cls}">${qLines.map((l) => formatInline(l, basePath)).join("<br/>")}</blockquote>`;
+          continue;
+        }
+        // Unordered / ordered lists
+        if (/^\s*[-*]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
+          const isOl = /^\s*\d+\.\s+/.test(line);
+          const tag = isOl ? "ol" : "ul";
+          const items = [];
+          while (i < lines.length && (isOl ? /^\s*\d+\.\s+/.test(lines[i]) : /^\s*[-*]\s+/.test(lines[i]))) {
+            let txt = lines[i].replace(/^\s*([-*]|\d+\.)\s+/, "");
+            txt = txt.replace(/^\[x\]\s*/i, "☑ ").replace(/^\[ \]\s*/, "☐ ");
+            items.push(`<li>${formatInline(txt, basePath)}</li>`);
+            i++;
+          }
+          html += `<${tag}>${items.join("")}</${tag}>`;
+          continue;
+        }
+        if (line.trim() === "") { i++; continue; }
+        html += `<p>${formatInline(line, basePath)}</p>`;
+        i++;
+      }
+      return html;
+    }
+
+    // ==================== WIKI SIDEBAR & VIEWER ====================
+    function renderWikiSidebar() {
+      const q = document.getElementById("wikiSearch").value.trim().toLowerCase();
+      const filtered = WIKI_DATA.articles.filter((a) => {
+        if (currentChapterFilter === "outputs" && a.category !== "outputs") return false;
+        if ((currentChapterFilter === "ch01" || currentChapterFilter === "ch02") && a.chapter !== currentChapterFilter && a.chapter !== "all") return false;
+        if (!q) return true;
+        return (
+          a.title.toLowerCase().includes(q) ||
+          a.tags.join(" ").toLowerCase().includes(q) ||
+          a.content.toLowerCase().includes(q)
+        );
+      });
+      const groups = new Map();
+      for (const a of filtered) {
+        if (!groups.has(a.categoryLabel)) groups.set(a.categoryLabel, []);
+        groups.get(a.categoryLabel).push(a);
+      }
+      const nav = document.getElementById("wikiNavList");
+      if (!filtered.length) {
+        nav.innerHTML = `<p class="muted">未匹配到相关词条，换个关键词试试。</p>`;
+        return;
+      }
+      let html = "";
+      for (const [label, list] of groups.entries()) {
+        html += `<div class="cat-group"><h4>${label} (${list.length})</h4>`;
+        for (const doc of list) {
+          const active = doc.path === currentDocPath ? "active" : "";
+          const badge = doc.chapter === "ch01" ? "Ch1" : doc.chapter === "ch02" ? "Ch2" : "综合";
+          html += `<button class="doc-item ${active}" onclick="openWikiByPath('${doc.path.replace(/'/g, "\\'")}')"><span class="doc-badge">${badge}</span>${escHtml(doc.title)}</button>`;
+        }
+        html += `</div>`;
+      }
+      nav.innerHTML = html;
+    }
+
+    function openWikiByPath(path) {
+      const doc = WIKI_DATA.articles.find((a) => a.path === path);
+      if (!doc) {
+        alert("该链接指向非正文资源或外部文件：" + path);
+        return;
+      }
+      currentDocPath = doc.path;
+      const view = document.getElementById("wikiArticleView");
+      const metaHtml = `
+        <div class="doc-meta-strip">
+          <span class="chip active">${escHtml(doc.categoryLabel)}</span>
+          <span class="chip">路径: ${escHtml(doc.path)}</span>
+          ${doc.tags.map((t) => `<span class="chip">#${escHtml(t)}</span>`).join("")}
+        </div>
+      `;
+      view.innerHTML = metaHtml + renderMarkdown(doc.content, doc.path);
+      renderWikiSidebar();
+      view.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.getElementById("wikiSearch").addEventListener("input", renderWikiSidebar);
+    document.querySelectorAll("#chapterFilter .chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        document.querySelectorAll("#chapterFilter .chip").forEach((x) => x.classList.remove("active"));
+        c.classList.add("active");
+        currentChapterFilter = c.dataset.ch;
+        renderWikiSidebar();
+      });
+    });
+
+    // ==================== K-MAP INTERACTIVE SOLVER (EXACT QM) ====================
+    let kmapVars = 4;
+    let kmapCells = new Array(16).fill(0); // 0, 1, 2(don't care)
+    const LOOP_COLORS = ["#2563eb", "#16a34a", "#f97316", "#9333ea", "#0891b2", "#dc2626", "#ca8a04", "#db2777"];
+
+    function setKmapVars(n) {
+      kmapVars = n;
+      kmapCells = new Array(1 << n).fill(0);
+      if (n === 3) {
+        [3, 6, 7].forEach((m) => (kmapCells[m] = 1));
+      } else {
+        loadKmapPreset("ex133");
+        return;
+      }
+      renderKmap();
+    }
+
+    function loadKmapPreset(key) {
+      if (key === "ab_bc") {
+        kmapVars = 3;
+        kmapCells = new Array(8).fill(0);
+        [3, 6, 7].forEach((m) => (kmapCells[m] = 1));
+      } else if (key === "ex133") {
+        kmapVars = 4;
+        kmapCells = new Array(16).fill(0);
+        [1, 3, 5, 7, 9].forEach((m) => (kmapCells[m] = 1));
+        [10, 11, 12, 13, 14, 15].forEach((m) => (kmapCells[m] = 2));
+      } else if (key === "comp_q4") {
+        kmapVars = 4;
+        kmapCells = new Array(16).fill(0);
+        [2, 3, 6, 7, 10, 11].forEach((m) => (kmapCells[m] = 1));
+        [12, 13, 14, 15].forEach((m) => (kmapCells[m] = 2));
+      } else if (key === "corner") {
+        kmapVars = 4;
+        kmapCells = new Array(16).fill(0);
+        [0, 2, 8, 10, 5, 7, 13, 15].forEach((m) => (kmapCells[m] = 1));
+      } else {
+        kmapCells = new Array(1 << kmapVars).fill(0);
+      }
+      renderKmap();
+    }
+
+    function toggleKmapCell(idx) {
+      kmapCells[idx] = (kmapCells[idx] + 1) % 3;
+      renderKmap();
+    }
+
+    function solveQM(numVars, ones, dontCares) {
+      if (ones.length === 0) return { expr: "0", nand: "0", loops: [] };
+      const total = 1 << numVars;
+      if (ones.length + dontCares.length === total) {
+        return { expr: "1", nand: "1", loops: [{ pattern: "-".repeat(numVars), term: "1", covered: ones }] };
+      }
+      const allTerms = [...new Set([...ones, ...dontCares])].sort((a, b) => a - b);
+      let current = allTerms.map((m) => ({
+        pattern: m.toString(2).padStart(numVars, "0"),
+        minterms: new Set([m]),
+        used: false,
+      }));
+      const primes = new Map();
+
+      while (current.length > 0) {
+        const nextMap = new Map();
+        for (let i = 0; i < current.length; i++) {
+          for (let j = i + 1; j < current.length; j++) {
+            const p1 = current[i].pattern, p2 = current[j].pattern;
+            let diff = 0, pos = -1;
+            for (let k = 0; k < numVars; k++) {
+              if (p1[k] !== p2[k]) { diff++; pos = k; }
+            }
+            if (diff === 1) {
+              current[i].used = true;
+              current[j].used = true;
+              const merged = p1.slice(0, pos) + "-" + p1.slice(pos + 1);
+              if (!nextMap.has(merged)) {
+                nextMap.set(merged, {
+                  pattern: merged,
+                  minterms: new Set([...current[i].minterms, ...current[j].minterms]),
+                  used: false,
+                });
+              }
+            }
+          }
+        }
+        for (const item of current) {
+          if (!item.used) primes.set(item.pattern, item);
+        }
+        current = [...nextMap.values()];
+      }
+
+      const varNames = ["A", "B", "C", "D"].slice(0, numVars);
+      const patternToTerm = (pat) => {
+        let out = "";
+        for (let k = 0; k < pat.length; k++) {
+          if (pat[k] === "1") out += varNames[k];
+          else if (pat[k] === "0") out += varNames[k] + "'";
+        }
+        return out || "1";
+      };
+
+      const piList = [...primes.values()].map((p) => ({
+        pattern: p.pattern,
+        term: patternToTerm(p.pattern),
+        literals: p.pattern.replace(/-/g, "").length,
+        covered: [...p.minterms].filter((m) => ones.includes(m)),
+        allCovered: [...p.minterms],
+      })).filter((p) => p.covered.length > 0);
+
+      // Essential PIs first
+      const selected = [];
+      const uncovered = new Set(ones);
+      let progress = true;
+      while (progress && uncovered.size > 0) {
+        progress = false;
+        for (const m of [...uncovered]) {
+          const providers = piList.filter((p) => p.covered.includes(m));
+          if (providers.length === 1) {
+            const epi = providers[0];
+            if (!selected.includes(epi)) {
+              selected.push(epi);
+              epi.covered.forEach((x) => uncovered.delete(x));
+              progress = true;
+            }
+          }
+        }
+      }
+
+      // Exact branch-and-bound for remaining uncovered minterms
+      if (uncovered.size > 0) {
+        const remPIs = piList.filter((p) => !selected.includes(p) && p.covered.some((m) => uncovered.has(m)));
+        let best = null;
+        function dfs(idx, remSet, chosen) {
+          if (best && chosen.length > best.length) return;
+          if (remSet.size === 0) {
+            const litCount = (arr) => arr.reduce((s, p) => s + p.literals, 0);
+            if (!best || chosen.length < best.length || (chosen.length === best.length && litCount(chosen) < litCount(best))) {
+              best = [...chosen];
+            }
+            return;
+          }
+          if (idx >= remPIs.length) return;
+          const p = remPIs[idx];
+          if (p.covered.some((m) => remSet.has(m))) {
+            const nextSet = new Set(remSet);
+            p.covered.forEach((m) => nextSet.delete(m));
+            chosen.push(p);
+            dfs(idx + 1, nextSet, chosen);
+            chosen.pop();
+          }
+          dfs(idx + 1, remSet, chosen);
+        }
+        dfs(0, uncovered, []);
+        if (best) selected.push(...best);
+      }
+
+      const expr = selected.map((p) => p.term).join(" + ");
+      const nand = selected.length === 1
+        ? (selected[0].literals <= 1 ? selected[0].term : `((${selected[0].term})')'`)
+        : `(${selected.map((p) => `(${p.term})'`).join(" · ")})'`;
+      return { expr, nand, loops: selected };
+    }
+
+    function renderKmap() {
+      const ones = [], dcs = [], zeros = [];
+      kmapCells.forEach((v, idx) => {
+        if (v === 1) ones.push(idx);
+        else if (v === 2) dcs.push(idx);
+        else zeros.push(idx);
+      });
+      const res = solveQM(kmapVars, ones, dcs);
+
+      const cellColors = Array.from({ length: 1 << kmapVars }, () => []);
+      res.loops.forEach((loop, li) => {
+        const color = LOOP_COLORS[li % LOOP_COLORS.length];
+        (loop.allCovered || loop.covered).forEach((m) => cellColors[m].push(color));
+      });
+
+      const rowLabels = kmapVars === 3 ? ["0", "1"] : ["00", "01", "11", "10"];
+      const colLabels = ["00", "01", "11", "10"];
+      const cornerHeader = kmapVars === 3 ? "A \\ BC" : "AB \\ CD";
+
+      let html = `<table class="kmap-table"><thead><tr><th>${cornerHeader}</th>${colLabels.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>`;
+      for (const r of rowLabels) {
+        html += `<tr><th>${r}</th>`;
+        for (const c of colLabels) {
+          const idx = parseInt(r + c, 2);
+          const v = kmapCells[idx];
+          const sym = v === 1 ? "1" : v === 2 ? "×" : "0";
+          const vCls = v === 1 ? "v1" : v === 2 ? "vx" : "v0";
+          const cols = cellColors[idx];
+          const borderStyle = cols.length ? `border-color:${cols[0]};box-shadow:inset 0 0 0 2px ${cols[0]}33;` : "";
+          const dots = cols.map((col) => `<span class="kmap-dot" style="background:${col};"></span>`).join("");
+          html += `<td class="kmap-cell" style="${borderStyle}" onclick="toggleKmapCell(${idx})">
+            <div class="kmap-val ${vCls}">${sym}</div>
+            <div class="kmap-idx">m${idx}</div>
+            <div class="kmap-dots">${dots}</div>
+          </td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody></table>`;
+      document.getElementById("kmapGridContainer").innerHTML = html;
+      document.getElementById("kmapSop").textContent = "F = " + res.expr;
+      document.getElementById("kmapNand").textContent = "F = " + res.nand;
+      document.getElementById("kmapMinterms").textContent = `Σm(${ones.join(", ")})`;
+      document.getElementById("kmapDontCares").textContent = `Σd(${dcs.join(", ")})`;
+      document.getElementById("kmapMaxterms").textContent = `ΠM(${zeros.join(", ")})`;
+
+      const loopBox = document.getElementById("kmapLoops");
+      if (!res.loops.length) {
+        loopBox.innerHTML = `<span class="muted">当前函数恒为 0（无圈组）。</span>`;
+      } else {
+        loopBox.innerHTML = res.loops.map((l, idx) => {
+          const col = LOOP_COLORS[idx % LOOP_COLORS.length];
+          const cells = (l.allCovered || l.covered).map((m) => "m" + m).join(", ");
+          return `<span class="loop-badge" style="color:${col};border-color:${col};background:${col}14;">
+            <span class="kmap-dot" style="background:${col};"></span>
+            <b>${l.term}</b> &nbsp;← {${cells}}
+          </span>`;
+        }).join("");
+      }
+    }
+
+    // ==================== RADIX & CODE CONVERTER ====================
+    function setRadixPreset(base, val) {
+      document.getElementById("radixBase").value = String(base);
+      document.getElementById("radixInput").value = val;
+      runRadixConvert();
+    }
+
+    function parseRadixNumber(str, base) {
+      const clean = str.trim().toUpperCase();
+      if (!clean) return null;
+      const parts = clean.split(".");
+      if (parts.length > 2) return null;
+      const valid = "0123456789ABCDEF".slice(0, base);
+      for (const ch of parts.join("")) {
+        if (!valid.includes(ch)) return null;
+      }
+      const intVal = parts[0] ? parseInt(parts[0], base) : 0;
+      let fracVal = 0;
+      if (parts[1]) {
+        for (let i = 0; i < parts[1].length; i++) {
+          fracVal += parseInt(parts[1][i], base) * Math.pow(base, -(i + 1));
+        }
+      }
+      return intVal + fracVal;
+    }
+
+    function formatRadix(num, base, maxFrac = 8) {
+      const intPart = Math.floor(num + 1e-12);
+      let frac = num - intPart;
+      const intStr = intPart.toString(base).toUpperCase();
+      if (frac < 1e-10) return intStr;
+      let fracStr = "";
+      for (let i = 0; i < maxFrac && frac > 1e-10; i++) {
+        frac *= base;
+        const d = Math.floor(frac + 1e-10);
+        fracStr += d.toString(base).toUpperCase();
+        frac -= d;
+      }
+      return intStr + "." + fracStr;
+    }
+
+    function groupBits(binStr, size) {
+      const [iPart, fPart = ""] = binStr.split(".");
+      const padI = iPart.padStart(Math.ceil(iPart.length / size) * size, "0");
+      const iGroups = padI.match(new RegExp(`.{${size}}`, "g")).map((g) => `(${g})`).join("");
+      if (!fPart) return iGroups;
+      const padF = fPart.padEnd(Math.ceil(fPart.length / size) * size, "0");
+      const fGroups = padF.match(new RegExp(`.{${size}}`, "g")).map((g) => `(${g})`).join("");
+      return `${iGroups}.${fGroups}`;
+    }
+
+    function runRadixConvert() {
+      const base = parseInt(document.getElementById("radixBase").value, 10);
+      const raw = document.getElementById("radixInput").value;
+      const val = parseRadixNumber(raw, base);
+      const box = document.getElementById("radixResult");
+      const steps = document.getElementById("radixSteps");
+      if (val === null || !isFinite(val)) {
+        box.innerHTML = `<span style="color:var(--danger);">请输入合法的 ${base} 进制非负数（可含小数点）。</span>`;
+        steps.innerHTML = "";
+        return;
+      }
+      const bin = formatRadix(val, 2, 10);
+      const oct = formatRadix(val, 8, 6);
+      const hex = formatRadix(val, 16, 6);
+      box.innerHTML = `
+        <div><b>十进制 (D)：</b>${Number(val.toFixed(10))}</div>
+        <div><b>二进制 (B)：</b>${bin}</div>
+        <div><b>八进制 (O)：</b>${oct} &nbsp;<span class="muted">← 3位分组: ${groupBits(bin, 3)}</span></div>
+        <div><b>十六进制 (H)：</b>${hex} &nbsp;<span class="muted">← 4位分组: ${groupBits(bin, 4)}</span></div>
+      `;
+      const [bi, bf = ""] = bin.split(".");
+      const terms = [];
+      for (let i = 0; i < bi.length; i++) if (bi[i] === "1") terms.push(`2^${bi.length - 1 - i}`);
+      for (let i = 0; i < bf.length; i++) if (bf[i] === "1") terms.push(`2^-${i + 1}`);
+      steps.innerHTML = `<b>二进制按权展开校验：</b>${terms.length ? terms.join(" + ") : "0"} = <b>${Number(val.toFixed(10))}</b>`;
+    }
+
+    const BCD5421 = ["0000","0001","0010","0011","0100","1000","1001","1010","1011","1100"];
+    const BCD2421 = ["0000","0001","0010","0011","0100","1011","1100","1101","1110","1111"];
+
+    function runCodeDemo() {
+      const decStr = String(Math.max(0, parseInt(document.getElementById("codeDecInput").value || "0", 10)));
+      const digits = decStr.split("").map((d) => parseInt(d, 10));
+      const c8421 = digits.map((d) => d.toString(2).padStart(4, "0")).join(" ");
+      const c5421 = digits.map((d) => BCD5421[d]).join(" ");
+      const c2421 = digits.map((d) => BCD2421[d]).join(" ");
+      const cex3 = digits.map((d) => (d + 3).toString(2).padStart(4, "0")).join(" ");
+      document.getElementById("bcdResult").innerHTML = `
+        <div><b>整数 ${decStr} 逐位 BCD 编码：</b></div>
+        <div>8421 码（有权）：<code>${c8421}</code></div>
+        <div>5421 码（有权）：<code>${c5421}</code></div>
+        <div>2421 码（自补）：<code>${c2421}</code></div>
+        <div>余 3 码（无权自补）：<code>${cex3}</code></div>
+      `;
+
+      const bRaw = (document.getElementById("grayBinInput").value || "").replace(/[^01]/g, "");
+      if (!bRaw) {
+        document.getElementById("grayResult").innerHTML = `<span class="muted">请输入 0/1 二进制串体验格雷码转换与奇偶校验。</span>`;
+        return;
+      }
+      let g = bRaw[0];
+      for (let i = 1; i < bRaw.length; i++) g += String(Number(bRaw[i - 1]) ^ Number(bRaw[i]));
+      const ones = [...bRaw].filter((x) => x === "1").length;
+      const oddParity = ones % 2 === 0 ? 1 : 0;
+      const evenParity = ones % 2 === 0 ? 0 : 1;
+      document.getElementById("grayResult").innerHTML = `
+        <div><b>二进制 <code>${bRaw}</code> → 格雷码：</b><span style="color:var(--primary);font-weight:800;">${g}</span></div>
+        <div><b>奇校验位 P_odd：</b>${oddParity}（码字含 1 个数=${ones + oddParity}，仅检错不纠错）</div>
+        <div><b>偶校验位 P_even：</b>${evenParity}（码字含 1 个数=${ones + evenParity}）</div>
+      `;
+    }
+
+    // ==================== GATES & POLARITY ====================
+    let physA = 1, physB = 0, isPositiveLogic = true;
+
+    function setPolarity(pos) {
+      isPositiveLogic = pos;
+      document.getElementById("btnPosLogic").className = pos ? "btn" : "btn secondary";
+      document.getElementById("btnNegLogic").className = !pos ? "btn" : "btn secondary";
+      renderGates();
+    }
+
+    function toggleInput(which) {
+      if (which === "A") physA = 1 - physA;
+      else physB = 1 - physB;
+      renderGates();
+    }
+
+    function renderGates() {
+      const swA = document.getElementById("swA");
+      const swB = document.getElementById("swB");
+      swA.className = "switch-btn " + (physA ? "high" : "low");
+      swA.textContent = `物理 A = ${physA ? "高电平 H" : "低电平 L"}`;
+      swB.className = "switch-btn " + (physB ? "high" : "low");
+      swB.textContent = `物理 B = ${physB ? "高电平 H" : "低电平 L"}`;
+
+      const A = isPositiveLogic ? physA : 1 - physA;
+      const B = isPositiveLogic ? physB : 1 - physB;
+      // Same physical "H & H -> H" gate
+      const physAndOutH = physA & physB;
+      const physAndLogicOut = isPositiveLogic ? physAndOutH : 1 - physAndOutH;
+
+      document.getElementById("polaritySummary").innerHTML = `
+        当前体制：<b>${isPositiveLogic ? "正逻辑 (H=1, L=0)" : "负逻辑 (H=0, L=1)"}</b> → 逻辑值 <b>A = ${A}, B = ${B}</b><br/>
+        同一物理“全 H 出 H”硬件电路：输出物理电平 <b>${physAndOutH ? "H" : "L"}</b>（逻辑 <b>${physAndLogicOut}</b>），当前表现为 <b>${isPositiveLogic ? "与门 (AND)" : "或门 (OR)"}</b>！
+      `;
+
+      const gates = [
+        { name: "与门 (AND)", expr: "A · B", out: A & B, tip: "全 1 出 1，有 0 出 0" },
+        { name: "或门 (OR)", expr: "A + B", out: A | B, tip: "有 1 出 1，全 0 出 0" },
+        { name: "非门 (NOT A)", expr: "A'", out: 1 - A, tip: "输入输出相反" },
+        { name: "与非门 (NAND)", expr: "(A · B)'", out: 1 - (A & B), tip: "全 1 出 0，有 0 出 1" },
+        { name: "或非门 (NOR)", expr: "(A + B)'", out: 1 - (A | B), tip: "全 0 出 1，有 1 出 0" },
+        { name: "异或门 (XOR)", expr: "A ⊕ B", out: A ^ B, tip: "相异出 1，相同出 0" },
+        { name: "同或门 (XNOR)", expr: "A ⊙ B", out: 1 - (A ^ B), tip: "相同出 1，相异出 0" },
+      ];
+      document.getElementById("gateCards").innerHTML = gates.map((g) => `
+        <div class="gate-card ${g.out ? "out-1" : ""}">
+          <div>
+            <div style="font-weight:700;">${g.name} <span class="mono muted">${g.expr}</span></div>
+            <div class="muted" style="font-size:12px;">${g.tip}</div>
+          </div>
+          <span class="led ${g.out ? "on" : "off"}">${g.out}</span>
+        </div>
+      `).join("");
+    }
+
+    // ==================== TTL / CMOS CIRCUITS LAB ====================
+    function setCmosIn(v) {
+      document.getElementById("cmosLowBtn").className = v === 0 ? "btn" : "btn secondary";
+      document.getElementById("cmosHighBtn").className = v === 1 ? "btn" : "btn secondary";
+      const pOn = v === 0, nOn = v === 1;
+      const pCol = pOn ? "#16a34a" : "#94a3b8";
+      const nCol = nOn ? "#16a34a" : "#94a3b8";
+      const outV = pOn ? "VDD (逻辑 1)" : "0V (逻辑 0)";
+      document.getElementById("cmosSvgBox").innerHTML = `
+        <svg viewBox="0 0 360 210" width="340" height="198" style="background:var(--surface-2);border-radius:12px;border:1px solid var(--border);">
+          <text x="180" y="22" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="13">VDD (+5V)</text>
+          <line x1="180" y1="28" x2="180" y2="52" stroke="${pCol}" stroke-width="4"/>
+          <rect x="128" y="52" width="104" height="36" rx="8" fill="${pOn ? "#16a34a22" : "#64748b22"}" stroke="${pCol}" stroke-width="2.5"/>
+          <text x="180" y="75" text-anchor="middle" fill="${pCol}" font-weight="bold" font-size="13">PMOS T1: ${pOn ? "导通 ON" : "截止 OFF"}</text>
+          <line x1="180" y1="88" x2="180" y2="122" stroke="${pOn ? pCol : nCol}" stroke-width="4"/>
+          <circle cx="180" cy="105" r="5" fill="var(--primary)"/>
+          <line x1="180" y1="105" x2="295" y2="105" stroke="${pOn ? "#16a34a" : "#2563eb"}" stroke-width="3.5"/>
+          <text x="298" y="109" fill="var(--text)" font-weight="bold" font-size="12">Vo=${pOn ? "1" : "0"}</text>
+          <rect x="128" y="122" width="104" height="36" rx="8" fill="${nOn ? "#16a34a22" : "#64748b22"}" stroke="${nCol}" stroke-width="2.5"/>
+          <text x="180" y="145" text-anchor="middle" fill="${nCol}" font-weight="bold" font-size="13">NMOS T2: ${nOn ? "导通 ON" : "截止 OFF"}</text>
+          <line x1="180" y1="158" x2="180" y2="184" stroke="${nCol}" stroke-width="4"/>
+          <line x1="162" y1="184" x2="198" y2="184" stroke="var(--muted)" stroke-width="3"/>
+          <text x="180" y="201" text-anchor="middle" fill="var(--muted)" font-size="12">GND (0V)</text>
+          <line x1="36" y1="105" x2="105" y2="105" stroke="var(--accent)" stroke-width="3"/>
+          <line x1="105" y1="70" x2="105" y2="140" stroke="var(--accent)" stroke-width="3"/>
+          <line x1="105" y1="70" x2="128" y2="70" stroke="var(--accent)" stroke-width="2.5"/>
+          <line x1="105" y1="140" x2="128" y2="140" stroke="var(--accent)" stroke-width="2.5"/>
+          <text x="20" y="97" fill="var(--accent)" font-weight="bold" font-size="12">Vi=${v}</text>
+        </svg>
+      `;
+      document.getElementById("cmosExplain").innerHTML = `
+        <b>状态分析：</b>Vi = ${v === 0 ? "0V (低电平)" : "VDD (高电平)"} → 上管 PMOS <b>${pOn ? "导通" : "截止"}</b>、下管 NMOS <b>${nOn ? "导通" : "截止"}</b> → 输出 <b>${outV}</b>。<br/>
+        <b>功耗结论：</b>稳态下 VDD 到 GND 始终有一管截止（无直流通路），故稳态电源电流 ID ≈ 0！动态功耗仅来自翻转瞬间的 <b>PT + PC</b>。
+      `;
+    }
+
+    const busGates = [
+      { id: 1, data: 1, enBar: 0 },
+      { id: 2, data: 0, enBar: 1 },
+      { id: 3, data: 1, enBar: 1 },
+    ];
+    function toggleBusGate(idx, field) {
+      busGates[idx][field] = 1 - busGates[idx][field];
+      renderBus();
+    }
+    function renderBus() {
+      document.getElementById("busControls").innerHTML = busGates.map((g, i) => {
+        const active = g.enBar === 0;
+        const outTxt = active ? String(g.data) : "Z (高阻)";
+        return `<div class="gate-card ${active ? "out-1" : ""}" style="margin-bottom:8px;">
+          <div><b>三态门 G${g.id}</b> &nbsp;输出态：<b class="mono">${outTxt}</b></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn secondary" style="padding:5px 10px;font-size:12px;" onclick="toggleBusGate(${i},'data')">数据 D=${g.data}</button>
+            <button class="btn ${active ? "ok" : "secondary"}" style="padding:5px 10px;font-size:12px;" onclick="toggleBusGate(${i},'enBar')">EN'=${g.enBar} (${active ? "使能" : "高阻"})</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      const activeGates = busGates.filter((g) => g.enBar === 0);
+      const box = document.getElementById("busStatusBox");
+      if (activeGates.length === 0) {
+        box.innerHTML = `<div class="alert-banner alert-warn">总线状态：高阻浮空 Z（所有门均退出总线，注意高阻态 ≠ 逻辑 0！）</div>`;
+      } else if (activeGates.length === 1) {
+        box.innerHTML = `<div class="alert-banner alert-ok">✅ 总线工作正常：由 G${activeGates[0].id} 独占驱动，当前总线数据 BUS = ${activeGates[0].data}</div>`;
+      } else {
+        const vals = new Set(activeGates.map((g) => g.data));
+        box.innerHTML = `<div class="alert-banner alert-danger">🚨 总线冲突告警！同时使能了 ${activeGates.map((g) => "G" + g.id).join("、")}${vals.size > 1 ? " 且输出 0/1 对抗，将形成短路大电流烧毁器件！" : "，违反三态总线互斥铁律！"}</div>`;
+      }
+    }
+
+    function calcFanout() {
+      const iol = parseFloat(document.getElementById("fIol").value) || 0;
+      const iis = parseFloat(document.getElementById("fIis").value) || 1;
+      const ioh = parseFloat(document.getElementById("fIoh").value) || 0;
+      const iih = parseFloat(document.getElementById("fIih").value) || 1;
+      const voh = parseFloat(document.getElementById("fVoh").value) || 0;
+      const vih = parseFloat(document.getElementById("fVih").value) || 0;
+      const vil = parseFloat(document.getElementById("fVil").value) || 0;
+      const vol = parseFloat(document.getElementById("fVol").value) || 0;
+      const nol = Math.floor(iol / iis);
+      const noh = Math.floor(ioh / iih);
+      const n = Math.min(nol, noh);
+      const vnh = (voh - vih).toFixed(2);
+      const vnl = (vil - vol).toFixed(2);
+      document.getElementById("fanoutResult").innerHTML = `
+        <div><b>低电平灌电流带载 N_OL：</b>⌊${iol} / ${iis}⌋ = <b>${nol}</b></div>
+        <div><b>高电平拉电流带载 N_OH：</b>⌊${ioh} / ${iih}⌋ = <b>${noh}</b></div>
+        <div style="margin-top:4px;font-size:16px;color:var(--primary);"><b>最终扇出系数 N = min(${nol}, ${noh}) = ${n}</b></div>
+        <div style="margin-top:6px;"><b>高电平噪声容限 V_NH：</b>${vnh} V &nbsp;|&nbsp; <b>低电平噪声容限 V_NL：</b>${vnl} V</div>
+      `;
+    }
+
+    function runInterfaceAdvisor() {
+      const sc = document.getElementById("ifaceScenario").value;
+      const map = {
+        ttl5_cmos5: {
+          cls: "alert-warn",
+          title: "⚠️ 需处理高电平匹配：TTL 输出 V_OHmin (约 2.4~3.4V) 低于 5V CMOS 门槛 V_IHmin (约 3.5V)",
+          sol: "解决措施：在 TTL 输出端与 +5V 之间外接上拉电阻 R，将高电平抬升至接近 5V；或直接换用 74HCT 系列 CMOS 后级。"
+        },
+        ttl5_cmos10: {
+          cls: "alert-danger",
+          title: "🚫 不可直连：电源电压不匹配（5V TTL 无法驱动 10V/15V CMOS 的高电平门槛）",
+          sol: "解决措施：① 前级改用 TTL OC 门 + 外接上拉电阻接至 CMOS 电源 VDD (10V/15V)；② 或选用专用电平转换接口芯片。"
+        },
+        ttl5_hct5: {
+          cls: "alert-ok",
+          title: "✅ 可直接相连：74HCT 系列专为与 5V TTL 逻辑电平直接兼容设计！",
+          sol: "提示：若需高速且兼容 TTL 电平，优先选 74HCT / 74AHCT；而 74HC 仍不直接兼容 TTL 电平。"
+        },
+        cmos5_ttl5: {
+          cls: "alert-danger",
+          title: "🚫 严禁直连！核心陷阱：CMOS 最大灌电流仅约 0.4mA，远小于标准 TTL 输入低电平所需电流 (>1mA)！",
+          sol: "三大经典解决方案：① 加接 CMOS 缓冲/转换器（推荐）；② 将同一封装内的多个 CMOS 门输入输出分别并联增大灌电流；③ 加接三极管射极跟随器放大电流。"
+        },
+        cmos10_ttl5: {
+          cls: "alert-danger",
+          title: "🚫 严禁直连：电压超标会击穿 5V TTL 输入端，且存在灌电流不足问题！",
+          sol: "解决措施：采用带高压输入耐受的专用 CMOS-to-TTL 电平转换缓冲器（如 CD4049/4050），既完成 10V→5V 降压保护又补足灌电流。"
+        },
+      };
+      const item = map[sc];
+      document.getElementById("ifaceResult").innerHTML = `
+        <div class="alert-banner ${item.cls}">${item.title}</div>
+        <div class="result-box" style="margin-top:10px;">${item.sol}</div>
+      `;
+    }
+
+    // ==================== ANKI FLASHCARDS ====================
+    let activeCards = [...WIKI_DATA.flashcards];
+    let fcIndex = 0;
+    let fcFlipped = false;
+    const masteredSet = new Set();
+
+    function filterCards(tag, btn) {
+      document.querySelectorAll("#fcFilterRow .chip").forEach((c) => c.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      activeCards = tag === "all"
+        ? [...WIKI_DATA.flashcards]
+        : WIKI_DATA.flashcards.filter((c) => c.tags.includes(tag));
+      fcIndex = 0;
+      fcFlipped = false;
+      renderCard();
+    }
+
+    function shuffleCards() {
+      for (let i = activeCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [activeCards[i], activeCards[j]] = [activeCards[j], activeCards[i]];
+      }
+      fcIndex = 0;
+      fcFlipped = false;
+      renderCard();
+    }
+
+    function flipCard() {
+      fcFlipped = !fcFlipped;
+      renderCard();
+    }
+
+    function stepCard(delta) {
+      if (!activeCards.length) return;
+      fcIndex = (fcIndex + delta + activeCards.length) % activeCards.length;
+      fcFlipped = false;
+      renderCard();
+    }
+
+    function markCard(ok) {
+      if (!activeCards.length) return;
+      const key = activeCards[fcIndex].front;
+      if (ok) masteredSet.add(key);
+      else masteredSet.delete(key);
+      stepCard(1);
+    }
+
+    function renderCard() {
+      document.getElementById("fcTotal").textContent = String(activeCards.length);
+      if (!activeCards.length) {
+        document.getElementById("fcContent").textContent = "当前筛选下暂无闪卡。";
+        return;
+      }
+      const card = activeCards[fcIndex];
+      const isMastered = masteredSet.has(card.front);
+      document.getElementById("fcCounter").textContent = `第 ${fcIndex + 1} / ${activeCards.length} 张 ${isMastered ? "（已掌握 ✅）" : ""}`;
+      const mCount = activeCards.filter((c) => masteredSet.has(c.front)).length;
+      document.getElementById("fcMasteredText").textContent = `当前分组已掌握：${mCount} / ${activeCards.length} 张`;
+      document.getElementById("fcProgress").style.width = `${Math.round((mCount / activeCards.length) * 100)}%`;
+      document.getElementById("fcSideTag").textContent = fcFlipped ? "💡 参考答案与解析（点击翻回问题）" : "❓ 提问（点击卡片翻看答案）";
+      const contentEl = document.getElementById("fcContent");
+      contentEl.className = fcFlipped ? "fc-answer" : "fc-text";
+      contentEl.textContent = fcFlipped ? card.back : card.front;
+      document.getElementById("fcTags").innerHTML = card.tags.map((t) => `<span class="chip">#${escHtml(t)}</span>`).join(" ");
+    }
+
+    // ==================== BOOTSTRAP ====================
+    (function init() {
+      if (WIKI_DATA.stats && WIKI_DATA.stats.wikiArticles) {
+        document.getElementById("statArticles").textContent = `${WIKI_DATA.stats.wikiArticles} 篇词条`;
+        document.getElementById("statCards").textContent = `${WIKI_DATA.stats.flashcards} 张闪卡`;
+      }
+      renderWikiSidebar();
+      if (WIKI_DATA.articles.length) {
+        openWikiByPath(WIKI_DATA.articles[0].path);
+      }
+      loadKmapPreset("ex133");
+      runRadixConvert();
+      runCodeDemo();
+      renderGates();
+      setCmosIn(0);
+      renderBus();
+      calcFanout();
+      runInterfaceAdvisor();
+      renderCard();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# 个人周报与草稿（仅本地保留，不同步至远程仓库）
+outputs/*周报*.md
+raw/inbox/*
+!raw/inbox/.gitkeep
+
+# 如需将仓库设为公开且不上传体积较大的本地视频文件，可取消下一行注释：
+# raw/videos/*.mp4
+
+# 系统、编辑器与 Python 缓存
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+__pycache__/
+*.pyc
+.obsidian/workspace*.json
+.vscode/
