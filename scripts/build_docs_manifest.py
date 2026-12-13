@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WIKI_DIR = ROOT / "wiki"
 DOCS_DIR = ROOT / "docs"
-ANKI_CSV = ROOT / "outputs" / "anki" / "digital-logic-ch01-ch02.csv"
+ANKI_CSV = ROOT / "outputs" / "anki" / "digital-logic-ch01-ch05.csv"
 
 CATEGORY_META = {
     "chapters": ("章节主干", 1),
@@ -131,15 +131,15 @@ def collect_docs():
     return {
         "course": "数字逻辑电路与系统设计（第 3 版）",
         "team": [
-            {"name": "张增焱", "role": "第 1 章主责 / 第 2 章互审", "video": "09:21"},
-            {"name": "宋承阳", "role": "第 2 章主责 / 第 1 章互审", "video": "10:33"},
+            {"name": "张增焱", "role": "第 1、3 章主责 + 第 4 章组合架构与视频主剪 / 第 2、5 章交叉复核", "video": "Ch1(09:21) + Ch3(05:54) + Ch4 协同"},
+            {"name": "宋承阳", "role": "第 2、5 章主责 + 第 4 章器件算术与题库校核 / 第 1、3 章交叉复核", "video": "Ch2(10:33) + Ch5(07:40) + Ch4(07:51)"},
         ],
         "stats": {
             "wikiArticles": sum(1 for e in entries if e["category"] != "outputs"),
             "outputGuides": sum(1 for e in entries if e["category"] == "outputs"),
             "flashcards": len(flashcards),
-            "videos": 2,
-            "totalVideoDuration": "19:54",
+            "videos": 5,
+            "totalVideoDuration": "41:19",
         },
         "articles": entries,
         "flashcards": flashcards,

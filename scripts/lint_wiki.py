@@ -10,7 +10,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent
 WIKI_DIR = ROOT / "wiki"
 INDEX_PATH = WIKI_DIR / "index.md"
-ANKI_CSV = ROOT / "outputs" / "anki" / "digital-logic-ch01-ch02.csv"
+ANKI_CSV = ROOT / "outputs" / "anki" / "digital-logic-ch01-ch05.csv"
 
 REQUIRED_FM_KEYS = ("id", "title", "type", "chapter", "updated")
 LINK_RE = re.compile(r"(?<!\!)\[[^\]]+\]\(([^)]+)\)")
@@ -86,7 +86,7 @@ def check_frontmatter_and_orphans():
 
 def check_anki():
     if not ANKI_CSV.exists():
-        return 0, ["缺少 outputs/anki/digital-logic-ch01-ch02.csv"]
+        return 0, ["缺少 outputs/anki/digital-logic-ch01-ch05.csv"]
     errors = []
     count = 0
     with ANKI_CSV.open("r", encoding="utf-8") as f:
@@ -148,7 +148,7 @@ def main():
     else:
         print("[PASS] 全站 0 孤儿页（100% 纳入 wiki/index.md 全局台账）")
 
-    if anki_errors or anki_count < 40:
+    if anki_errors or anki_count < 100:
         failed = True
         print(f"[FAIL] Anki CSV 校验异常：count={anki_count}, errors={anki_errors}")
     else:

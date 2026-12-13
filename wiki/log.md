@@ -4,6 +4,27 @@
 
 ---
 
+## [2026-12-13] W10 大规模迭代：新增第 3~5 章 3 集 HD 精讲视频 + 42 篇知识库词条 + 102 张 Anki 闪卡 + 交互实验台升级
+
+- **操作类型**：`video-prod` / `ingest` / `export` / `upgrade` / `verify` / `lint`
+- **自研可复用视频制作流水线落地（`scripts/video_studio/`）**：
+  - 搭建完全对齐第 1~2 章现代工科蓝白视觉模板的 Python 自动化生成引擎（`diagrams.py` + `engine.py` + `ch03/04/05_spec.py` + `build_all.py`），输出 1280×720 HD MP4 + 同步 SRT 字幕 + 精确 `[MM:SS]` 时间戳讲稿，并完成逐帧视觉 QA 复检修复 4 处细节排版。
+  - 本周产出 **3 集精讲视频（累计时长 `21:25`，单集均 ≤ 15:00）**：
+    - `ch03_组合逻辑电路_全章精讲.mp4`（`05:54`，7.24 MB，覆盖 PPT 24 页 + 教材 3.4 补充）
+    - `ch04_常用组合逻辑功能器件_全章精讲.mp4`（`07:51`，9.98 MB，覆盖 PPT 156 页）
+    - `ch05_时序逻辑电路_全章精讲.mp4`（`07:40`，9.99 MB，覆盖 PPT 124 页 + 教材 5.7 补充）
+- **新增知识库词条（+42 篇，全站正文词条跃升至 91 篇）**：
+  - `chapters/`（+3）：`ch03`、`ch04`、`ch05`；同时修正 `AGENTS.md` / `wiki/index.md` 全书 9 章目录映射严格对齐《数字逻辑电路与系统设计（第 3 版）》原版目录；
+  - `concepts/`（+9）、`components/`（+6）、`algorithms/`（+5）、`comparisons/`（+6）、`sources/`（+3）；
+  - `exam_prep/`：扩充 `formulas.md`、`predictions.md`、`mistake_book.md`（至 24 条雷区），新增 6 篇大题 SOP 模板（共 14 篇）与 4 套含详尽解析自测卷（共 7 套）；
+  - 发现并校勘第 3 章 PPT 第 10 页两位比较器 $F_2$ 末项漏印 $\overline{A_0}$ 横杠印刷笔误。
+- **考前冲刺成品与交互实验台升级**：
+  - 新增 `outputs/cheatsheets/ch03-ch05-考前A4浓缩速记卡.md`、`outputs/mindmaps/ch03-ch05-全章知识思维导图.md`、`outputs/anki/digital-logic-ch01-ch05.csv`（102 张全套闪卡），更新双人分工量化台账；
+  - 升级 `docs/index.html` 在线实验台，新增 **74LS138 + 8 选 1 MUX 仿真器**与 **边沿触发器实时波形 + “111” 序列检测器 FSM 单步模拟器**；
+  - 扩充 `scripts/verify_examples.py` 自动验算第 3~5 章全部母题（一致电路、三人表决、2 位比较器、74138、4 选 1 降维、8421 BCD 加 6 校正、RS→JK 转换、“111”检测器含无效态自启动、模 4 可逆计数器）。
+
+---
+
 ## [2026-12-07] 建库初始化 + 第 1~2 章双人复习视频完整入库 + 交互式实验台与自动化质检上线
 
 - **操作类型**：`init` / `ingest` / `export` / `verify` / `lint`

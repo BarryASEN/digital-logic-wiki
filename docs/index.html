@@ -446,19 +446,21 @@
         <p>《数字逻辑电路与系统设计（第 3 版）》 · 实验室数字逻辑小组（张增焱 &amp; 宋承阳 协同维护）</p>
       </div>
       <div class="stats-bar" id="statsBar">
-        <span class="pill" id="statArticles">49 篇词条</span>
-        <span class="pill" id="statCards">52 张闪卡</span>
-        <span class="pill">2 集精讲视频 · 19:54</span>
+        <span class="pill" id="statArticles">91 篇词条</span>
+        <span class="pill" id="statCards">102 张闪卡</span>
+        <span class="pill" id="statVideos">5 集精讲视频 · 41:19</span>
         <button class="theme-btn" id="themeToggle">🌙 切换深色</button>
       </div>
     </div>
     <nav class="tabs" id="mainTabs">
       <button class="active" data-tab="wiki">📚 全站知识库</button>
-      <button data-tab="kmap">🗺️ 卡诺图化简实验台</button>
-      <button data-tab="radix">🔢 数制与编码转换器</button>
-      <button data-tab="gates">⚡ 逻辑门与正负逻辑</button>
-      <button data-tab="circuits">🔌 TTL / CMOS 与总线实验</button>
-      <button data-tab="anki">🃏 Anki 闪卡刷题</button>
+      <button data-tab="kmap">🗺️ 卡诺图化简</button>
+      <button data-tab="radix">🔢 数制与编码</button>
+      <button data-tab="gates">⚡ 逻辑门与极性</button>
+      <button data-tab="circuits">🔌 TTL / CMOS</button>
+      <button data-tab="msi">🧩 MSI 组合器件</button>
+      <button data-tab="seq">⏱️ 触发器与 FSM</button>
+      <button data-tab="anki">🃏 Anki 闪卡</button>
     </nav>
   </header>
 
@@ -467,11 +469,14 @@
     <section id="tab-wiki" class="tab-panel active">
       <div class="wiki-layout">
         <aside class="card wiki-sidebar">
-          <input type="text" id="wikiSearch" class="search-input" placeholder="🔍 搜索词条、公式、卡诺图、TTL、CMOS..." />
+          <input type="text" id="wikiSearch" class="search-input" placeholder="🔍 搜索词条、卡诺图、74138、7483、触发器、状态机..." />
           <div class="filter-row" id="chapterFilter">
             <button class="chip active" data-ch="all">全部章节</button>
             <button class="chip" data-ch="ch01">第 1 章</button>
             <button class="chip" data-ch="ch02">第 2 章</button>
+            <button class="chip" data-ch="ch03">第 3 章</button>
+            <button class="chip" data-ch="ch04">第 4 章</button>
+            <button class="chip" data-ch="ch05">第 5 章</button>
             <button class="chip" data-ch="outputs">冲刺成品</button>
           </div>
           <div id="wikiNavList"></div>
@@ -498,6 +503,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
           <button class="btn accent" onclick="loadKmapPreset('ex133')">载入教材例 1.33（BCD 奇数判别）</button>
           <button class="btn secondary" onclick="loadKmapPreset('ab_bc')">载入课件例题 F = AB + BC</button>
+          <button class="btn secondary" onclick="loadKmapPreset('hazard_ch3')">载入第 3 章竞争冒险 F = AB' + BC</button>
           <button class="btn secondary" onclick="loadKmapPreset('comp_q4')">载入综合卷题 4（含无关项）</button>
           <button class="btn secondary" onclick="loadKmapPreset('corner')">载入四角环绕相邻示例</button>
           <button class="btn secondary" onclick="loadKmapPreset('clear')">清空全 0</button>
@@ -644,19 +650,116 @@
       </div>
     </section>
 
-    <!-- TAB 6: ANKI FLASHCARDS -->
+    <!-- TAB 6: MSI COMBINATIONAL LAB (CH04) -->
+    <section id="tab-msi" class="tab-panel">
+      <div class="grid-2">
+        <!-- 74LS138 Decoder + External NAND -->
+        <div class="card">
+          <h2 style="margin-top:0;color:var(--primary);">🧩 74LS138 3-8 译码器与最小项函数实现台</h2>
+          <p class="muted">使能口诀：<b>一高两低（G1=1, G2A'=0, G2B'=0）</b>。勾选下方输出端接入外部与非门，亲手体验“一片 74138 + 与非门实现任意 3 变量函数”！</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;" id="dec138Controls"></div>
+          <div id="dec138Status"></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;" id="dec138Outputs"></div>
+          <div class="result-box" style="margin-top:12px;" id="dec138NandBox"></div>
+        </div>
+
+        <!-- 8421 BCD +6 Correction Lab -->
+        <div class="card">
+          <h2 style="margin-top:0;color:var(--cyan);">🧮 一位 8421 BCD 加法器与 +6 校正可视化器</h2>
+          <p class="muted">动态演示两片 <code>7483</code> 实现 8421 BCD 加法：观察何时 <b>K4 = C4 + S4·S3 + S4·S2 = 1</b>，自动跳过 6 个伪码（1010~1111）并进位！</p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0;">
+            <label><b>十进制 A (0~9)：</b><input type="number" id="bcdA" value="7" min="0" max="9" oninput="runBcdAdder()" style="width:74px;" /></label>
+            <label><b>十进制 B (0~9)：</b><input type="number" id="bcdB" value="8" min="0" max="9" oninput="runBcdAdder()" style="width:74px;" /></label>
+            <label><b>低位进位 Cin：</b>
+              <select id="bcdCin" onchange="runBcdAdder()">
+                <option value="0">0</option>
+                <option value="1" selected>1</option>
+              </select>
+            </label>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            <button class="chip" onclick="setBcdPreset(4,5,0)">4+5=9（无需校正）</button>
+            <button class="chip" onclick="setBcdPreset(5,5,0)">5+5=10（1010 伪码触发）</button>
+            <button class="chip" onclick="setBcdPreset(7,8,1)">7+8+1=16（C4=1 触发！）</button>
+            <button class="chip" onclick="setBcdPreset(9,9,1)">9+9+1=19（最大和）</button>
+          </div>
+          <div id="bcdAdderResult"></div>
+        </div>
+      </div>
+
+      <!-- 74LS151 8-to-1 MUX Lab -->
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h2 style="margin:0;color:var(--primary);">🔀 74LS151 8 选 1 数据选择器（MUX）降维实验台</h2>
+            <p class="muted" style="margin:4px 0 0;">调节使能 <code>EN'</code>、地址 <code>A2 A1 A0</code> 与 8 路数据端 <code>D0~D7</code>，实时验证 <code>Y = Σ m_i · D_i</code> 与反相输出 <code>W = Y'</code>。</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="btn accent" onclick="loadMuxPreset('parity')">载入三变量奇校验 Σm(1,2,4,7)</button>
+            <button class="btn secondary" onclick="loadMuxPreset('voter')">载入三人表决器 Σm(3,5,6,7)</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;" id="muxAddrControls"></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;" id="muxDataControls"></div>
+        <div class="result-box" style="margin-top:12px;" id="muxOutputBox"></div>
+      </div>
+    </section>
+
+    <!-- TAB 7: FLIP-FLOP & FSM SEQUENTIAL LAB (CH05) -->
+    <section id="tab-seq" class="tab-panel">
+      <div class="grid-2">
+        <!-- Edge-Triggered Flip-Flop Lab -->
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <h2 style="margin:0;color:var(--primary);">⏱️ 边沿触发器与实时波形实验室</h2>
+            <select id="ffType" onchange="onFfTypeChange()">
+              <option value="D">正边沿 D 触发器 (7474)</option>
+              <option value="JK">正边沿 JK 触发器</option>
+              <option value="T">正边沿 T 触发器</option>
+            </select>
+          </div>
+          <p class="muted" id="ffEquationLine" style="margin:6px 0 12px;"></p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;" id="ffInputControls"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <button class="btn ok" onclick="stepFlipFlop()">⚡ 施加 1 个时钟上升沿 (CP ↑)</button>
+            <button class="btn secondary" onclick="resetFlipFlop()">🔄 重置波形</button>
+          </div>
+          <div id="ffWaveformSvg" style="overflow-x:auto;"></div>
+          <div class="result-box" id="ffStatusBox" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- "111" Sequence Detector FSM + Self-Starting Lab -->
+        <div class="card">
+          <h2 style="margin-top:0;color:var(--cyan);">🔄 有限状态机（FSM）与自启动实验室</h2>
+          <p class="muted">课件 P103 经典压轴母题：<b>串行“111”序列检测器（Mealy 型 · 可重叠）</b>。驱动方程 <code>D1 = X(Q1+Q0)</code>，<code>D0 = X·Q1'·Q0'</code>，输出 <code>Z = X·Q1</code>。</p>
+          <div id="fsmSvgBox" style="text-align:center;margin:10px 0;"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
+            <button class="btn secondary" onclick="stepFsm(0)">输入 X = 0 + CP ↑</button>
+            <button class="btn" onclick="stepFsm(1)">输入 X = 1 + CP ↑</button>
+            <button class="btn accent" onclick="injectInvalidState()">🧪 强制注入无效态 11（测自启动）</button>
+            <button class="btn secondary" onclick="resetFsm()">🔄 复位 S0 (00)</button>
+          </div>
+          <div class="result-box" id="fsmTraceBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 8: ANKI FLASHCARDS -->
     <section id="tab-anki" class="tab-panel">
       <div class="flashcard-stage">
         <div class="card">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <h2 style="margin:0;color:var(--primary);">🃏 Anki 高频考点互动闪卡（共 <span id="fcTotal">0</span> 张）</h2>
-              <p class="muted" style="margin:3px 0 0;">点击卡片翻转查看答案 · 数据同步自 <code>outputs/anki/digital-logic-ch01-ch02.csv</code></p>
+              <p class="muted" style="margin:3px 0 0;">点击卡片翻转查看答案 · 数据同步自 <code>outputs/anki/digital-logic-ch01-ch05.csv</code></p>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;" id="fcFilterRow">
               <button class="chip active" onclick="filterCards('all', this)">全部</button>
               <button class="chip" onclick="filterCards('ch01', this)">第 1 章</button>
               <button class="chip" onclick="filterCards('ch02', this)">第 2 章</button>
+              <button class="chip" onclick="filterCards('ch03', this)">第 3 章</button>
+              <button class="chip" onclick="filterCards('ch04', this)">第 4 章</button>
+              <button class="chip" onclick="filterCards('ch05', this)">第 5 章</button>
               <button class="chip" onclick="filterCards('易错点', this)">易错雷区</button>
               <button class="chip" onclick="shuffleCards()">🔀 随机打乱</button>
             </div>
@@ -880,7 +983,7 @@
       const q = document.getElementById("wikiSearch").value.trim().toLowerCase();
       const filtered = WIKI_DATA.articles.filter((a) => {
         if (currentChapterFilter === "outputs" && a.category !== "outputs") return false;
-        if ((currentChapterFilter === "ch01" || currentChapterFilter === "ch02") && a.chapter !== currentChapterFilter && a.chapter !== "all") return false;
+        if (/^ch0[1-9]$/.test(currentChapterFilter) && a.chapter !== currentChapterFilter && a.chapter !== "all") return false;
         if (!q) return true;
         return (
           a.title.toLowerCase().includes(q) ||
@@ -903,7 +1006,8 @@
         html += `<div class="cat-group"><h4>${label} (${list.length})</h4>`;
         for (const doc of list) {
           const active = doc.path === currentDocPath ? "active" : "";
-          const badge = doc.chapter === "ch01" ? "Ch1" : doc.chapter === "ch02" ? "Ch2" : "综合";
+          const badgeMap = { ch01: "Ch1", ch02: "Ch2", ch03: "Ch3", ch04: "Ch4", ch05: "Ch5" };
+          const badge = badgeMap[doc.chapter] || "综合";
           html += `<button class="doc-item ${active}" onclick="openWikiByPath('${doc.path.replace(/'/g, "\\'")}')"><span class="doc-badge">${badge}</span>${escHtml(doc.title)}</button>`;
         }
         html += `</div>`;
@@ -963,6 +1067,10 @@
         kmapVars = 3;
         kmapCells = new Array(8).fill(0);
         [3, 6, 7].forEach((m) => (kmapCells[m] = 1));
+      } else if (key === "hazard_ch3") {
+        kmapVars = 3;
+        kmapCells = new Array(8).fill(0);
+        [3, 4, 5, 7].forEach((m) => (kmapCells[m] = 1)); // F = AB' + BC (m4,m5 与 m3,m7 相切!)
       } else if (key === "ex133") {
         kmapVars = 4;
         kmapCells = new Array(16).fill(0);
@@ -1460,6 +1568,327 @@
       `;
     }
 
+    // ==================== MSI COMBINATIONAL LAB (CH04) ====================
+    const dec138State = { g1: 1, g2a: 0, g2b: 0, c: 0, b: 1, a: 0, nandMask: [false, false, true, true, false, true, false, false] };
+
+    function toggleDec138(key) {
+      dec138State[key] = 1 - dec138State[key];
+      renderDec138();
+    }
+    function toggleDec138Nand(idx) {
+      dec138State.nandMask[idx] = !dec138State.nandMask[idx];
+      renderDec138();
+    }
+    function evalDec138(st) {
+      const enabled = st.g1 === 1 && st.g2a === 0 && st.g2b === 0;
+      const addr = (st.c << 2) | (st.b << 1) | st.a;
+      const ys = Array.from({ length: 8 }, (_, k) => (enabled && k === addr ? 0 : 1));
+      const wired = st.nandMask.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
+      const nandOut = wired.length === 0 ? 0 : (wired.some((i) => ys[i] === 0) ? 1 : 0);
+      return { enabled, addr, ys, wired, nandOut };
+    }
+    function renderDec138() {
+      const { enabled, addr, ys, wired, nandOut } = evalDec138(dec138State);
+      const btns = [
+        ["g1", "G1 (高有效)", dec138State.g1, dec138State.g1 === 1],
+        ["g2a", "G2A' (低有效)", dec138State.g2a, dec138State.g2a === 0],
+        ["g2b", "G2B' (低有效)", dec138State.g2b, dec138State.g2b === 0],
+        ["c", "地址 C (MSB)", dec138State.c, dec138State.c === 1],
+        ["b", "地址 B", dec138State.b, dec138State.b === 1],
+        ["a", "地址 A (LSB)", dec138State.a, dec138State.a === 1],
+      ];
+      document.getElementById("dec138Controls").innerHTML = btns.map(([k, lbl, val, hi]) =>
+        `<button class="btn ${hi ? "ok" : "secondary"}" style="padding:6px 11px;font-size:12.5px;" onclick="toggleDec138('${k}')">${lbl} = ${val}</button>`
+      ).join("");
+      document.getElementById("dec138Status").innerHTML = enabled
+        ? `<div class="alert-banner alert-ok">✅ 使能有效（100）· 地址 CBA = ${dec138State.c}${dec138State.b}${dec138State.a} (m${addr}) → 仅 <b>Y${addr}' = 0</b>，其余全 1！</div>`
+        : `<div class="alert-banner alert-warn">⏸ 芯片禁止（未满足 G1=1, G2A'=G2B'=0）→ 全部输出强制为高电平 1！</div>`;
+      document.getElementById("dec138Outputs").innerHTML = ys.map((v, i) => {
+        const wiredFlag = dec138State.nandMask[i];
+        return `<div class="gate-card ${v === 0 ? "out-1" : ""}" style="flex-direction:column;gap:6px;padding:9px;cursor:pointer;" onclick="toggleDec138Nand(${i})">
+          <div style="font-weight:700;font-size:13px;">Y${i}' = <span class="mono">${v}</span></div>
+          <span class="led ${v === 0 ? "on" : "off"}" style="width:24px;height:24px;font-size:12px;">${v}</span>
+          <div style="font-size:11px;color:${wiredFlag ? "var(--primary)" : "var(--muted)"};">${wiredFlag ? "☑ 接与非门" : "☐ 未接入"}</div>
+        </div>`;
+      }).join("");
+      const mintermStr = wired.length ? `Σm(${wired.join(", ")})` : "0（请点击上方 Y_i' 方块接入与非门）";
+      document.getElementById("dec138NandBox").innerHTML = `
+        <div><b>外接与非门函数：</b>F(C,B,A) = (${wired.length ? wired.map((i) => `Y${i}'`).join(" · ") : "1"})' = <b>${mintermStr}</b></div>
+        <div style="margin-top:4px;">当前输入 CBA=${dec138State.c}${dec138State.b}${dec138State.a} 下输出：<span class="led ${nandOut ? "on" : "off"}" style="width:24px;height:24px;font-size:12px;vertical-align:middle;">${nandOut}</span> <b>F = ${nandOut}</b></div>
+      `;
+    }
+
+    function setBcdPreset(a, b, cin) {
+      document.getElementById("bcdA").value = String(a);
+      document.getElementById("bcdB").value = String(b);
+      document.getElementById("bcdCin").value = String(cin);
+      runBcdAdder();
+    }
+    function calcBcdAdder(a, b, cin) {
+      const raw = a + b + cin;
+      const c4 = (raw >> 4) & 1;
+      const s4 = (raw >> 3) & 1, s3 = (raw >> 2) & 1, s2 = (raw >> 1) & 1, s1 = raw & 1;
+      const k4 = c4 | (s4 & s3) | (s4 & s2);
+      const corr = (raw & 0xF) + (k4 ? 6 : 0);
+      return { raw, c4, s4, s3, s2, s1, k4, tens: k4, ones: corr & 0xF };
+    }
+    function runBcdAdder() {
+      const a = Math.min(9, Math.max(0, parseInt(document.getElementById("bcdA").value || "0", 10)));
+      const b = Math.min(9, Math.max(0, parseInt(document.getElementById("bcdB").value || "0", 10)));
+      const cin = parseInt(document.getElementById("bcdCin").value || "0", 10);
+      const r = calcBcdAdder(a, b, cin);
+      const aBin = a.toString(2).padStart(4, "0");
+      const bBin = b.toString(2).padStart(4, "0");
+      const sBin = `${r.s4}${r.s3}${r.s2}${r.s1}`;
+      const onesBin = r.ones.toString(2).padStart(4, "0");
+      document.getElementById("bcdAdderResult").innerHTML = `
+        <div class="result-box">
+          <div><b>① 第一片 7483 二进制初和：</b>${aBin} (${a}) + ${bBin} (${b}) + ${cin} = <b>${r.c4} ${sBin}</b>（十进制 ${r.raw}）</div>
+          <div style="margin-top:4px;"><b>② 判别门计算：</b>K4 = C4 + S4·S3 + S4·S2 = ${r.c4} + (${r.s4}·${r.s3}) + (${r.s4}·${r.s2}) = <b style="color:${r.k4 ? "var(--accent)" : "var(--ok)"};">${r.k4}</b></div>
+          <div style="margin-top:4px;"><b>③ 第二片 7483 校正加数：</b>${r.k4 ? "<b>+ 0110 (+6)</b>（初和 ≥ 10，跳过 6 个伪码并向十位进 1！）" : "<b>+ 0000 (+0)</b>（初和 ≤ 9，已是合法 8421 BCD 码）"}</div>
+        </div>
+        <div class="alert-banner ${r.k4 ? "alert-warn" : "alert-ok"}">
+          最终 8421 BCD 结果：十位进位 <b>Cout = ${r.tens}</b>，个位 BCD = <b class="mono">${onesBin} (${r.ones})</b> → 十进制 <b>${r.tens * 10 + r.ones}</b> ✅
+        </div>
+      `;
+    }
+
+    const muxState = { enBar: 0, a2: 0, a1: 1, a0: 1, d: [0, 1, 1, 0, 1, 0, 0, 1] };
+    function toggleMuxPin(key) { muxState[key] = 1 - muxState[key]; renderMux(); }
+    function toggleMuxData(i) { muxState.d[i] = 1 - muxState.d[i]; renderMux(); }
+    function loadMuxPreset(kind) {
+      if (kind === "parity") muxState.d = [0, 1, 1, 0, 1, 0, 0, 1];
+      else muxState.d = [0, 0, 0, 1, 0, 1, 1, 1];
+      renderMux();
+    }
+    function renderMux() {
+      const addr = (muxState.a2 << 2) | (muxState.a1 << 1) | muxState.a0;
+      const enabled = muxState.enBar === 0;
+      const y = enabled ? muxState.d[addr] : 0;
+      const w = 1 - y;
+      document.getElementById("muxAddrControls").innerHTML = [
+        ["enBar", "使能 EN' (低有效)", muxState.enBar, enabled],
+        ["a2", "地址 A2 (MSB)", muxState.a2, muxState.a2 === 1],
+        ["a1", "地址 A1", muxState.a1, muxState.a1 === 1],
+        ["a0", "地址 A0 (LSB)", muxState.a0, muxState.a0 === 1],
+      ].map(([k, lbl, v, hi]) =>
+        `<button class="btn ${hi ? "ok" : "secondary"}" style="padding:6px 12px;font-size:12.5px;" onclick="toggleMuxPin('${k}')">${lbl} = ${v}</button>`
+      ).join("");
+      document.getElementById("muxDataControls").innerHTML = muxState.d.map((val, i) => {
+        const sel = enabled && i === addr;
+        return `<div class="gate-card ${sel ? "out-1" : ""}" style="padding:8px 10px;cursor:pointer;" onclick="toggleMuxData(${i})">
+          <div><b>D${i}</b>${sel ? " <span style='color:var(--ok);font-size:11px;'>◀选中</span>" : ""}</div>
+          <span class="led ${val ? "on" : "off"}" style="width:24px;height:24px;font-size:12px;">${val}</span>
+        </div>`;
+      }).join("");
+      const activeMinterms = muxState.d.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
+      document.getElementById("muxOutputBox").innerHTML = enabled
+        ? `<div><b>当前选通通道：</b>m${addr} → <b>Y = D${addr} = ${y}</b>，互补输出 <b>W = Y' = ${w}</b></div><div class="muted">当前 8 路数据实现的 3 变量逻辑函数：F(A2,A1,A0) = Σm(${activeMinterms.join(", ")})</div>`
+        : `<div><b>EN' = 1（禁止）：</b>输出强制封锁为 <b>Y = 0</b>，<b>W = 1</b>。</div>`;
+    }
+
+    // ==================== FLIP-FLOP & FSM SEQUENTIAL LAB (CH05) ====================
+    const ffState = { type: "D", sdBar: 1, rdBar: 1, d: 1, j: 1, k: 0, t: 1, q: 0, history: [{ label: "初态", q: 0, inp: "D=1", note: "Q=0" }] };
+
+    function onFfTypeChange() {
+      ffState.type = document.getElementById("ffType").value;
+      resetFlipFlop();
+    }
+    function toggleFfPin(pin) {
+      ffState[pin] = 1 - ffState[pin];
+      // Async RD'/SD' immediately overrides Q!
+      if (ffState.sdBar === 0 && ffState.rdBar === 1) {
+        ffState.q = 1;
+        pushFfHistory("异步SD'", "强制置 1");
+      } else if (ffState.rdBar === 0 && ffState.sdBar === 1) {
+        ffState.q = 0;
+        pushFfHistory("异步RD'", "强制清 0");
+      }
+      renderFlipFlop();
+    }
+    function pushFfHistory(label, note) {
+      const inp = ffState.type === "D" ? `D=${ffState.d}` : ffState.type === "JK" ? `JK=${ffState.j}${ffState.k}` : `T=${ffState.t}`;
+      ffState.history.push({ label, q: ffState.q, inp, note });
+      if (ffState.history.length > 9) ffState.history.shift();
+    }
+    function stepFlipFlop() {
+      if (ffState.sdBar === 0 && ffState.rdBar === 0) {
+        pushFfHistory("CP↑", "禁止态!");
+        renderFlipFlop();
+        return;
+      }
+      if (ffState.sdBar === 0) { ffState.q = 1; pushFfHistory("CP↑", "SD'覆盖=1"); renderFlipFlop(); return; }
+      if (ffState.rdBar === 0) { ffState.q = 0; pushFfHistory("CP↑", "RD'覆盖=0"); renderFlipFlop(); return; }
+      let nextQ = ffState.q;
+      let note = "";
+      if (ffState.type === "D") {
+        nextQ = ffState.d;
+        note = `Q←D(${ffState.d})`;
+      } else if (ffState.type === "JK") {
+        nextQ = (ffState.j & (1 - ffState.q)) | ((1 - ffState.k) & ffState.q);
+        note = ffState.j === 0 && ffState.k === 0 ? "保持" : ffState.j === 0 && ffState.k === 1 ? "置0" : ffState.j === 1 && ffState.k === 0 ? "置1" : "翻转";
+      } else {
+        nextQ = ffState.t ^ ffState.q;
+        note = ffState.t ? "翻转" : "保持";
+      }
+      ffState.q = nextQ;
+      pushFfHistory("CP↑", note);
+      renderFlipFlop();
+    }
+    function resetFlipFlop() {
+      ffState.sdBar = 1; ffState.rdBar = 1; ffState.q = 0;
+      const inp = ffState.type === "D" ? `D=${ffState.d}` : ffState.type === "JK" ? `JK=${ffState.j}${ffState.k}` : `T=${ffState.t}`;
+      ffState.history = [{ label: "初态", q: 0, inp, note: "Q=0" }];
+      renderFlipFlop();
+    }
+    function renderFlipFlop() {
+      const eqMap = {
+        D: "特性方程：<b>Q^{n+1} = D</b>（无约束，时钟上升沿采样 D）",
+        JK: "特性方程：<b>Q^{n+1} = J·Q'^n + K'·Q^n</b>（00 保持 / 01 置 0 / 10 置 1 / 11 翻转）",
+        T: "特性方程：<b>Q^{n+1} = T ⊕ Q^n</b>（T=0 保持 / T=1 翻转二分频）",
+      };
+      document.getElementById("ffEquationLine").innerHTML = eqMap[ffState.type];
+      const pins = [
+        ["sdBar", "异步置1 SD'", ffState.sdBar, ffState.sdBar === 0 ? "accent" : "secondary"],
+        ["rdBar", "异步清0 RD'", ffState.rdBar, ffState.rdBar === 0 ? "danger" : "secondary"],
+      ];
+      if (ffState.type === "D") pins.push(["d", "数据输入 D", ffState.d, ffState.d ? "ok" : "secondary"]);
+      else if (ffState.type === "JK") {
+        pins.push(["j", "激励 J", ffState.j, ffState.j ? "ok" : "secondary"]);
+        pins.push(["k", "激励 K", ffState.k, ffState.k ? "ok" : "secondary"]);
+      } else {
+        pins.push(["t", "翻转 T", ffState.t, ffState.t ? "ok" : "secondary"]);
+      }
+      document.getElementById("ffInputControls").innerHTML = pins.map(([p, lbl, v, cls]) =>
+        `<button class="btn ${cls}" style="padding:6px 11px;font-size:12.5px;" onclick="toggleFfPin('${p}')">${lbl} = ${v}</button>`
+      ).join("");
+
+      // Build crisp SVG timing waveform
+      const stepW = 58, x0 = 46;
+      const n = ffState.history.length;
+      const svgW = Math.max(460, x0 + n * stepW + 24);
+      let qPath = "";
+      let cpPath = "";
+      let labels = "";
+      ffState.history.forEach((h, i) => {
+        const x = x0 + i * stepW;
+        const yQ = h.q ? 86 : 122;
+        if (i === 0) qPath += `M ${x} ${yQ} L ${x + stepW} ${yQ}`;
+        else {
+          const prevY = ffState.history[i - 1].q ? 86 : 122;
+          qPath += ` L ${x} ${prevY} L ${x} ${yQ} L ${x + stepW} ${yQ}`;
+        }
+        // Clock pulse on CP↑ steps
+        if (h.label === "CP↑") {
+          cpPath += `M ${x} 54 L ${x} 24 L ${x + 24} 24 L ${x + 24} 54 L ${x + stepW} 54 `;
+          labels += `<text x="${x + 2}" y="20" fill="var(--accent)" font-size="10" font-weight="bold">↑</text>`;
+        } else {
+          cpPath += `M ${x} 54 L ${x + stepW} 54 `;
+        }
+        labels += `<text x="${x + 6}" y="74" fill="var(--muted)" font-size="10">${h.inp}</text>`;
+        labels += `<text x="${x + 6}" y="142" fill="var(--primary)" font-size="10">${h.note}</text>`;
+      });
+      document.getElementById("ffWaveformSvg").innerHTML = `
+        <svg viewBox="0 0 ${svgW} 154" width="${svgW}" height="154" style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;">
+          <text x="10" y="42" fill="var(--text)" font-size="12" font-weight="bold">CP</text>
+          <text x="10" y="108" fill="var(--primary)" font-size="12" font-weight="bold">Q</text>
+          <path d="${cpPath}" fill="none" stroke="var(--cyan)" stroke-width="2.2"/>
+          <path d="${qPath}" fill="none" stroke="var(--primary)" stroke-width="3"/>
+          ${labels}
+        </svg>
+      `;
+      const asyncWarn = ffState.sdBar === 0 && ffState.rdBar === 0
+        ? `<div style="color:var(--danger);font-weight:700;">🚨 约束告警：SD' = RD' = 0 为异步非法同时有效状态！</div>`
+        : `当前状态：<b>Q = ${ffState.q}</b>，<b>Q' = ${1 - ffState.q}</b>（异步控制：SD'=${ffState.sdBar}, RD'=${ffState.rdBar}）`;
+      document.getElementById("ffStatusBox").innerHTML = asyncWarn;
+    }
+
+    // "111" Mealy Sequence Detector FSM
+    const fsmState = { q1: 0, q0: 0, lastX: null, lastZ: 0, inputs: [], outputs: [], states: ["00"] };
+    function evalFsm111(q1, q0, x) {
+      const d1 = x & (q1 | q0);
+      const d0 = x & (1 - q1) & (1 - q0);
+      const z = x & q1;
+      return { nq1: d1, nq0: d0, z };
+    }
+    function stepFsm(x) {
+      const { nq1, nq0, z } = evalFsm111(fsmState.q1, fsmState.q0, x);
+      fsmState.lastX = x;
+      fsmState.lastZ = z;
+      fsmState.q1 = nq1;
+      fsmState.q0 = nq0;
+      fsmState.inputs.push(x);
+      fsmState.outputs.push(z);
+      fsmState.states.push(`${nq1}${nq0}`);
+      if (fsmState.inputs.length > 14) {
+        fsmState.inputs.shift();
+        fsmState.outputs.shift();
+        fsmState.states.shift();
+      }
+      renderFsm();
+    }
+    function injectInvalidState() {
+      fsmState.q1 = 1; fsmState.q0 = 1; fsmState.lastX = null; fsmState.lastZ = 0;
+      fsmState.states.push("11(注入!)");
+      if (fsmState.states.length > 15) fsmState.states.shift();
+      renderFsm();
+    }
+    function resetFsm() {
+      fsmState.q1 = 0; fsmState.q0 = 0; fsmState.lastX = null; fsmState.lastZ = 0;
+      fsmState.inputs = []; fsmState.outputs = []; fsmState.states = ["00"];
+      renderFsm();
+    }
+    function renderFsm() {
+      const cur = `${fsmState.q1}${fsmState.q0}`;
+      const nodes = [
+        { code: "00", name: "S0", sub: "未收1", x: 70, y: 78, invalid: false },
+        { code: "01", name: "S1", sub: "收1个1", x: 195, y: 78, invalid: false },
+        { code: "10", name: "S2", sub: "收≥2个1", x: 320, y: 78, invalid: false },
+        { code: "11", name: "无效态", sub: "自启动测试", x: 195, y: 162, invalid: true },
+      ];
+      const svgNodes = nodes.map((nd) => {
+        const active = cur === nd.code;
+        const fill = active ? (nd.invalid ? "#dc2626" : "#2563eb") : "var(--surface)";
+        const stroke = nd.invalid ? "#dc2626" : "#2563eb";
+        const txtCol = active ? "#ffffff" : "var(--text)";
+        const subCol = active ? "#e2e8f0" : "var(--muted)";
+        return `<g>
+          <circle cx="${nd.x}" cy="${nd.y}" r="34" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 3.5 : 2}" ${nd.invalid ? 'stroke-dasharray="5,3"' : ''}/>
+          <text x="${nd.x}" y="${nd.y - 3}" text-anchor="middle" fill="${txtCol}" font-weight="bold" font-size="13">${nd.name} (${nd.code})</text>
+          <text x="${nd.x}" y="${nd.y + 13}" text-anchor="middle" fill="${subCol}" font-size="10">${nd.sub}</text>
+        </g>`;
+      }).join("");
+      document.getElementById("fsmSvgBox").innerHTML = `
+        <svg viewBox="0 0 390 206" width="380" height="200" style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;">
+          <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#0891b2"/></marker></defs>
+          <line x1="104" y1="78" x2="159" y2="78" stroke="#0891b2" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="131" y="70" text-anchor="middle" fill="#0891b2" font-size="10">1/0</text>
+          <line x1="229" y1="78" x2="284" y2="78" stroke="#0891b2" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="256" y="70" text-anchor="middle" fill="#0891b2" font-size="10">1/0</text>
+          <path d="M 300 48 Q 195 4 90 48" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+          <text x="195" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">0/0 返回 S0</text>
+          <path d="M 164 148 L 96 105" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arr)"/>
+          <text x="115" y="142" fill="#dc2626" font-size="10">0/0</text>
+          <path d="M 226 148 L 294 105" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arr)"/>
+          <text x="266" y="142" fill="#dc2626" font-size="10">1/1</text>
+          ${svgNodes}
+          <text x="320" y="34" text-anchor="middle" fill="var(--ok)" font-weight="bold" font-size="11">自环 1/1 (检出111!)</text>
+        </svg>
+      `;
+      const isInv = cur === "11";
+      const detBanner = fsmState.lastZ === 1
+        ? `<span style="color:var(--ok);font-weight:800;">🎉 检出连续 "111"！输出 Z = 1</span>`
+        : isInv
+          ? `<span style="color:var(--danger);font-weight:700;">⚠️ 已注入无效态 11：再按任意 X=0 或 X=1 即可验证 1 拍跳回有效循环！</span>`
+          : `<span>当前输出 Z = ${fsmState.lastZ}</span>`;
+      document.getElementById("fsmTraceBox").innerHTML = `
+        <div><b>当前状态：</b><code>Q1Q0 = ${cur}</code> &nbsp;|&nbsp; ${detBanner}</div>
+        <div style="margin-top:5px;"><b>输入序列 X：</b><code>${fsmState.inputs.length ? fsmState.inputs.join(" ") : "（尚未输入）"}</code></div>
+        <div><b>输出序列 Z：</b><code>${fsmState.outputs.length ? fsmState.outputs.join(" ") : "（尚未输出）"}</code></div>
+        <div><b>状态轨迹：</b><span class="muted">${fsmState.states.join(" → ")}</span></div>
+      `;
+    }
+
     // ==================== ANKI FLASHCARDS ====================
     let activeCards = [...WIKI_DATA.flashcards];
     let fcIndex = 0;
@@ -1531,6 +1960,10 @@
       if (WIKI_DATA.stats && WIKI_DATA.stats.wikiArticles) {
         document.getElementById("statArticles").textContent = `${WIKI_DATA.stats.wikiArticles} 篇词条`;
         document.getElementById("statCards").textContent = `${WIKI_DATA.stats.flashcards} 张闪卡`;
+        const sv = document.getElementById("statVideos");
+        if (sv && WIKI_DATA.stats.videos) {
+          sv.textContent = `${WIKI_DATA.stats.videos} 集精讲视频 · ${WIKI_DATA.stats.totalVideoDuration}`;
+        }
       }
       renderWikiSidebar();
       if (WIKI_DATA.articles.length) {
@@ -1544,6 +1977,11 @@
       renderBus();
       calcFanout();
       runInterfaceAdvisor();
+      renderDec138();
+      runBcdAdder();
+      renderMux();
+      renderFlipFlop();
+      renderFsm();
       renderCard();
     })();
   </script>
