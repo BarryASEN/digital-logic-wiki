@@ -477,6 +477,7 @@
             <button class="chip" data-ch="ch03">第 3 章</button>
             <button class="chip" data-ch="ch04">第 4 章</button>
             <button class="chip" data-ch="ch05">第 5 章</button>
+            <button class="chip" data-ch="exam_all">综合备考</button>
             <button class="chip" data-ch="outputs">冲刺成品</button>
           </div>
           <div id="wikiNavList"></div>
@@ -796,8 +797,8 @@
     数字逻辑知识库（Digital Logic Wiki）· 张增焱 &amp; 宋承阳协同维护 · 仅限实验室内部集团学习与交流使用
   </footer>
 
-  <!-- Offline & Online dual-compatible data bundle -->
-  <script src="wiki_data.js"></script>
+  <!-- Offline & Online dual-compatible data bundle (with cache-busting version) -->
+  <script src="wiki_data.js?v=20261213-ch1to5"></script>
   <script>
     // ==================== GLOBAL STATE & THEME ====================
     const WIKI_DATA = window.DIGITAL_LOGIC_WIKI || { stats: {}, articles: [], flashcards: [] };
@@ -983,7 +984,8 @@
       const q = document.getElementById("wikiSearch").value.trim().toLowerCase();
       const filtered = WIKI_DATA.articles.filter((a) => {
         if (currentChapterFilter === "outputs" && a.category !== "outputs") return false;
-        if (/^ch0[1-9]$/.test(currentChapterFilter) && a.chapter !== currentChapterFilter && a.chapter !== "all") return false;
+        if (currentChapterFilter === "exam_all" && !(a.chapter === "all" && a.category !== "outputs")) return false;
+        if (/^ch0[1-9]$/.test(currentChapterFilter) && a.chapter !== currentChapterFilter) return false;
         if (!q) return true;
         return (
           a.title.toLowerCase().includes(q) ||
@@ -1042,6 +1044,8 @@
         c.classList.add("active");
         currentChapterFilter = c.dataset.ch;
         renderWikiSidebar();
+        const firstBtn = document.querySelector("#wikiNavList .doc-item");
+        if (firstBtn && currentChapterFilter !== "all") firstBtn.click();
       });
     });
 
