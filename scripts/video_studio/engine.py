@@ -16,6 +16,9 @@ from diagrams import (
     MUTED, NAVY, NAVY_DARK, ORANGE, ORANGE_LIGHT, RED, RED_LIGHT, TEXT, WHITE,
     draw_pill, draw_rounded_box, get_font, wrap_text,
 )
+from watermark import (
+    build_ffmpeg_metadata_args, create_hidden_fingerprint_png, draw_visible_watermark,
+)
 
 W, H = 1280, 720
 VOICE = "zh-CN-XiaoxiaoNeural"
@@ -61,7 +64,8 @@ def render_cover(chapter_badge: str, title: str, subtitle: str, coverage: str, b
         by += 54
 
     draw_subtitle_pill(draw, subtitle_text)
-    draw.text((112, H - 40), "现代工科课程复习视频 · PPT讲解 + 关键步骤动画 + 同步字幕", font=get_font(15), fill=(155, 180, 220))
+    draw.text((112, H - 36), "现代工科课程复习视频 · PPT讲解 + 关键步骤动画 + 同步字幕", font=get_font(15), fill=(155, 180, 220))
+    draw_visible_watermark(im, dark_bg=True, font_size=18, margin_right=26, margin_bottom=12)
     return im
 
 
@@ -94,6 +98,7 @@ def render_outro(chapter_title: str, next_hint: str, takeaways: list, subtitle_t
     draw.text(((W - wn) / 2, H - 183), next_hint, font=get_font(17, bold=True), fill=(255, 215, 175))
 
     draw_subtitle_pill(draw, subtitle_text)
+    draw_visible_watermark(im, dark_bg=True, font_size=18, margin_right=26, margin_bottom=12)
     return im
 
 
@@ -203,15 +208,20 @@ def render_content_slide(slide: dict, reveal_count: int, subtitle_text: str, pag
                 draw.text((48, cy + 38 + li * 22), ln, font=get_font(15), fill=TEXT)
             cy += card_h + gap
 
-    # Progress bar & footer
+    # Progress bar & footer (右下角固定放置实验室可视水印，页码整齐置于其左侧无重叠)
     draw.rectangle((0, H - 36, W, H), fill=WHITE)
     draw.line((0, H - 36, W, H - 36), fill=BORDER, width=2)
     prog_w = int(W * page_idx / max(1, total_pages))
     draw.rectangle((0, H - 38, prog_w, H - 34), fill=BLUE)
     draw.text((28, H - 28), series_footer, font=get_font(14), fill=MUTED)
+
+    wm_x, _ = draw_visible_watermark(im, dark_bg=False, font_size=16, margin_right=22, margin_bottom=8)
+    draw = ImageDraw.Draw(im)
+    div_x = wm_x - 14
+    draw.line((div_x, H - 26, div_x, H - 10), fill=BORDER, width=2)
     pg_txt = f"第 {page_idx:02d} / {total_pages:02d} 页"
     pw = draw.textlength(pg_txt, font=get_font(14, bold=True))
-    draw.text((W - 28 - pw, H - 28), pg_txt, font=get_font(14, bold=True), fill=NAVY)
+    draw.text((div_x - 14 - pw, H - 28), pg_txt, font=get_font(14, bold=True), fill=NAVY)
 
     draw_subtitle_pill(draw, subtitle_text)
     return im
@@ -322,15 +332,21 @@ def build_chapter_video(spec: dict, out_mp4: Path, out_srt: Path, out_transcript
         )
 
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
-        print(f"[{spec['id']}] 正在封装 1280x720 H.264 MP4（预计时长 {fmt_mmss(cur_t)}）...")
+        hidden_png = create_hidden_fingerprint_png(Path(tmp_dir) / "hidden_fp.png", chapter_id=spec["id"], alpha=8)
+        print(f"[{spec['id']}] 正在封装 1280x720 H.264 MP4 + FFmpeg 暗码指纹（预计时长 {fmt_mmss(cur_t)}）...")
         subprocess.run(
             [
                 ffmpeg, "-y",
                 "-f", "concat", "-safe", "0", "-i", img_list,
+                "-i", str(hidden_png),
                 "-i", merged_audio,
+                "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto[vout]",
+                "-map", "[vout]", "-map", "2:a:0",
                 "-c:v", "libx264", "-r", "20", "-pix_fmt", "yuv420p",
-                "-crf", "23", "-preset", "fast", "-tune", "stillimage",
-                "-c:a", "copy", "-movflags", "+faststart", "-shortest",
+                "-crf", "22", "-preset", "fast", "-tune", "stillimage",
+                "-c:a", "copy",
+                *build_ffmpeg_metadata_args(spec),
+                "-movflags", "+faststart", "-shortest",
                 str(out_mp4),
             ],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE
